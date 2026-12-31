@@ -2,7 +2,7 @@ import Feather from "@react-native-vector-icons/feather";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { FlatList, useWindowDimensions, View } from "react-native";
+import { FlatList, Pressable, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Txt } from "@/src/components/ui";
@@ -36,13 +36,16 @@ export default function Onboarding() {
         <View style={{ backgroundColor: colors.surfaceInverse, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }}>
           <Image source={require("../assets/images/techsmm-logo.png")} style={{ width: 110, height: 23 }} contentFit="contain" />
         </View>
-        <View style={{ flexDirection: "row", gap: spacing.lg, alignItems: "center" }}>
-          <Txt variant="label" onPress={() => setLang(lang === "sw" ? "en" : "sw")} testID="onboarding-language-toggle">
-            {lang === "sw" ? "English" : "Kiswahili"}
-          </Txt>
-          <Txt variant="label" muted onPress={() => finish("/sign-in")} testID="onboarding-skip-button">
-            Skip
-          </Txt>
+        <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center" }}>
+          <Pressable onPress={() => setLang(lang === "sw" ? "en" : "sw")} testID="onboarding-language-toggle" style={{ minHeight: 44, paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Feather name="globe" size={14} color={colors.onSurface} />
+            <Txt variant="label">{lang === "sw" ? "English" : "Kiswahili"}</Txt>
+          </Pressable>
+          <Pressable onPress={() => finish("/sign-in")} testID="onboarding-skip-button" style={{ minHeight: 44, minWidth: 44, paddingHorizontal: spacing.sm, alignItems: "center", justifyContent: "center" }}>
+            <Txt variant="label" muted>
+              Skip
+            </Txt>
+          </Pressable>
         </View>
       </View>
       <FlatList

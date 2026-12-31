@@ -102,7 +102,7 @@ export function Button({
       }}
       style={({ pressed }) => [
         {
-          height: small ? 40 : 54,
+          height: small ? 44 : 54,
           paddingHorizontal: small ? spacing.lg : spacing.xl,
           borderRadius: radius.pill,
           backgroundColor: disabled ? colors.disabled : palette.bg,

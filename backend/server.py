@@ -31,7 +31,7 @@ from starlette.middleware.cors import CORSMiddleware
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
 
-from emailer import code_email_html, send_email  # noqa: E402
+from emailer import code_email_html, receipt_email_html, send_email  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("techsmm")
@@ -160,13 +160,43 @@ def public_user(u: dict) -> dict:
             "balance_tzs": round(float(u.get("balance_tzs", 0)), 2), "role": u.get("role", "user"),
             "status": u.get("status", "active"), "language": u.get("language", "en"),
             "timezone": u.get("timezone", 10800), "email_verified": bool(u.get("email_verified")),
-            "notification_prefs": u.get("notification_prefs") or default_prefs(),
+            "notification_prefs": {**default_prefs(), **(u.get("notification_prefs") or {})},
             "has_api_key": bool(u.get("api_key")), "created_at": u.get("created_at"),
             "referral_code": u.get("referral_code")}
 
 
 def default_prefs() -> dict:
-    return {"orders": True, "payments": True, "account": True, "announcements": True, "support": True}
+    return {"orders": True, "payments": True, "account": True, "announcements": True, "support": True, "receipts": True}
+
+
+_bg_tasks: set = set()
+
+
+def spawn(coro):
+    """Run a background coroutine and keep a reference so it isn't garbage-collected mid-send."""
+    task = asyncio.create_task(coro)
+    _bg_tasks.add(task)
+    task.add_done_callback(_bg_tasks.discard)
+
+
+TZ_OFFSET = timedelta(hours=3)  # Tanzania (EAT, UTC+3)
+
+
+def tz_day(iso: str) -> str:
+    return (datetime.fromisoformat(iso) + TZ_OFFSET).date().isoformat()
+
+
+async def send_receipt(user_id: int, kind: str, ref_id: int, title: str, rows: list[tuple[str, str]], total: str):
+    """Email a branded receipt; never blocks or breaks the money flow."""
+    try:
+        u = await db.users.find_one({"id": user_id}, {"_id": 0, "email": 1, "username": 1, "notification_prefs": 1})
+        if not u or (u.get("notification_prefs") or {}).get("receipts", True) is False:
+            return
+        await send_email(to=[u["email"]], subject=f"{BRAND} receipt · {title}",
+                         html=receipt_email_html(u["username"], title, rows, total),
+                         idempotency_key=f"receipt-{kind}-{ref_id}")
+    except Exception as e:
+        logger.warning("Receipt email failed for %s %s: %s", kind, ref_id, e)
 
 
 def make_token(u: dict) -> str:
@@ -455,6 +485,10 @@ async def sync_order_statuses(orders: list[dict]) -> int:
             push = {"history": {"status": nxt, "at": now_iso()}} if nxt != order["status"] else None
             await db.orders.update_one({"id": order["id"]}, {"$set": update, **({"$push": push} if push else {})})
             updated += 1
+            if nxt == "Completed" and order["status"] != "Completed":
+                spawn(send_receipt(order["user_id"], "order", order["id"], f"Order #{order['id']} completed", [
+                    ("Order ID", f"#{order['id']}"), ("Service", order.get("service_name", "")), ("Quantity", f"{order['quantity']:,}"),
+                    ("Link", order["link"]), ("Date", tz_day(order["created_at"]))], f"TSH {int(order['charge_tzs']):,}"))
             if nxt != order["status"]:
                 await notify(order["user_id"], "orders", f"Order #{order['id']} is {nxt.lower()}",
                              order.get("service_name", ""), {"type": "order", "id": order["id"]})
@@ -518,6 +552,10 @@ async def settle_deposit(deposit: dict, paid: Optional[float], source: str) -> d
     await db.users.update_one({"id": deposit["user_id"]}, {"$inc": {"balance_tzs": deposit["amount_tzs"]}})
     await audit(deposit["user_id"], "deposit.paid", "deposit", deposit["id"])
     await reward_referral(deposit["user_id"])
+    spawn(send_receipt(deposit["user_id"], "deposit", deposit["id"], "Wallet top-up completed", [
+        ("Receipt no.", f"TSMM-D{deposit['id']:06d}"), ("Method", "Mobile money · Snippe"),
+        ("Reference", str(deposit.get("provider_reference") or "—")), ("Date", tz_day(now_iso()))],
+        f"TSH {int(deposit['amount_tzs']):,}"))
     await notify(deposit["user_id"], "payments", "Funds added", f"TSH {int(deposit['amount_tzs']):,} was added to your wallet.",
                  {"type": "deposit", "id": deposit["id"]})
     return {"ok": True}
@@ -1137,26 +1175,53 @@ async def referrals(user=Depends(current_user)):
             "reward_tzs": REFERRAL_REWARD}
 
 
+@api.get("/favorites")
+async def favorites(user=Depends(current_user)):
+    return {"favorites": user.get("favorites") or []}
+
+
+@api.post("/favorites/{service_id}")
+async def toggle_favorite(service_id: int, user=Depends(current_user)):
+    favs = user.get("favorites") or []
+    if service_id in favs:
+        await db.users.update_one({"id": user["id"]}, {"$pull": {"favorites": service_id}})
+        return {"favorite": False}
+    try:
+        exists = any(x["service"] == service_id for x in await get_services())
+    except Exception as e:
+        raise catalogue_error(e)
+    if not exists:
+        raise HTTPException(404, "Service not found")
+    added = await db.users.update_one({"id": user["id"], "$expr": {"$lt": [{"$size": {"$ifNull": ["$favorites", []]}}, 50]}},
+                                      {"$addToSet": {"favorites": service_id}})
+    if added.matched_count != 1:
+        raise HTTPException(400, "You can save up to 50 favourites")
+    return {"favorite": True}
+
+
 @api.get("/admin/overview")
 async def admin_overview(admin=Depends(require_admin)):
-    since = (datetime.now(timezone.utc) - timedelta(days=6)).date()
+    since = (datetime.now(timezone.utc) + TZ_OFFSET - timedelta(days=6)).date()
     days = [(since + timedelta(days=i)).isoformat() for i in range(7)]
     sales = {d: 0.0 for d in days}
     deps = {d: 0.0 for d in days}
-    async for o in db.orders.find({"created_at": {"$gte": days[0]}}, {"_id": 0, "created_at": 1, "charge_tzs": 1, "refund_tzs": 1}):
-        d = o["created_at"][:10]
+    start_utc = (datetime.combine(since, datetime.min.time(), tzinfo=timezone.utc) - TZ_OFFSET).isoformat()
+    today_count = 0
+    async for o in db.orders.find({"created_at": {"$gte": start_utc}}, {"_id": 0, "created_at": 1, "charge_tzs": 1, "refund_tzs": 1}):
+        d = tz_day(o["created_at"])
+        today_count += d == days[-1]
         if d in sales:
             sales[d] += float(o["charge_tzs"]) - float(o.get("refund_tzs") or 0)
-    async for x in db.deposits.find({"status": "Approved", "created_at": {"$gte": days[0]}}, {"_id": 0, "created_at": 1, "amount_tzs": 1}):
-        d = x["created_at"][:10]
+    async for x in db.deposits.find({"status": "Approved", "approved_at": {"$gte": start_utc}}, {"_id": 0, "approved_at": 1, "amount_tzs": 1}):
+        d = tz_day(x["approved_at"])
         if d in deps:
             deps[d] += float(x["amount_tzs"])
     today = days[-1]
     return {"today_sales": sales[today], "today_deposits": deps[today],
-            "today_orders": await db.orders.count_documents({"created_at": {"$gte": today}}),
+            "today_orders": today_count,
             "users": await db.users.count_documents({}),
             "pending_deposits": await db.deposits.count_documents({"status": "Pending"}),
-            "open_tickets": await db.tickets.count_documents({"status": "Pending"}),
+            "open_tickets": await db.tickets.count_documents({"status": {"$ne": "Closed"}}),
             "daily": [{"date": d, "sales": sales[d], "deposits": deps[d]} for d in days]}
 
 
@@ -1194,8 +1259,8 @@ async def admin_reject(dep_id: int, admin=Depends(require_admin)):
 
 @api.get("/admin/tickets")
 async def admin_tickets(status: Optional[str] = None, admin=Depends(require_admin)):
-    q = {"status": status} if status else {}
-    rows = await db.tickets.find(q, {"_id": 0}).sort("updated_at", -1).limit(100).to_list(100)
+    q = {"status": status} if status else {"status": {"$ne": "Closed"}}
+    rows = await db.tickets.find(q, {"_id": 0}).sort("updated_at", -1).to_list(None)
     for r in rows:
         u = await db.users.find_one({"id": r["user_id"]}, {"_id": 0, "username": 1})
         r["username"] = (u or {}).get("username")

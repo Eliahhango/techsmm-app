@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { FlatList, RefreshControl, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { FavoriteButton } from "@/src/components/FavoriteButton";
 import { PlatformIcon } from "@/src/components/PlatformIcon";
 import { Button, Card, Chip, EmptyState, ErrorState, SkeletonList, Txt } from "@/src/components/ui";
-import { num, PLATFORMS, PlatformKey, platformOf, Service, tzs } from "@/src/format";
+import { num, PLATFORMS, PlatformKey, platformOf, Service, tzsRate } from "@/src/format";
 import { useServices } from "@/src/hooks";
 import { useT } from "@/src/i18n";
 import { usesNativeTabs } from "@/src/navigation";
@@ -29,6 +30,7 @@ function ServiceCard({ s }: { s: Service }) {
             {s.description || s.category}
           </Txt>
         </View>
+        <FavoriteButton serviceId={s.service} />
       </View>
       {tags.length ? (
         <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
@@ -44,10 +46,10 @@ function ServiceCard({ s }: { s: Service }) {
       <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: spacing.md }}>
         <View style={{ gap: 2 }}>
           <Txt variant="h2" numeric testID={`service-price-${s.service}`}>
-            {tzs(s.rate_tzs)}
+            {tzsRate(s.rate_tzs)}
           </Txt>
           <Txt variant="caption" muted numeric>
-            per 1,000 · min {num(s.min)} · max {num(s.max)}
+            {`per 1,000 · min ${num(s.min)} · max ${num(s.max)}`}
           </Txt>
         </View>
         <Button title="Order" small variant="dark" testID={`service-order-button-${s.service}`} onPress={() => router.push(`/service/${s.service}`)} />
@@ -120,7 +122,7 @@ export default function Services() {
           initialNumToRender={8}
           ListHeaderComponent={
             <Txt variant="caption" muted testID="services-count">
-              {num(filtered.length)} services · prices in TSH per 1,000
+              {`${num(filtered.length)} services · prices in TSH per 1,000`}
             </Txt>
           }
           ListEmptyComponent={<EmptyState testID="services-empty" icon="search" title="No services found" message="Try another keyword or platform." action="Clear filters" onAction={() => { setQuery(""); setPlatform("all"); }} />}

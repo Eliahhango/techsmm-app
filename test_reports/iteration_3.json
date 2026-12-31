@@ -1,0 +1,41 @@
+{
+  "summary": "Iteration 3: favourites, receipt emails, receipts pref, admin overview (open tickets + EAT day buckets), Swahili strings. Backend 10/11 pytest passed (only failure: favourites accept non-existent service ids, minor). Receipt email for an admin-approved deposit was sent (provider 202 seen in logs). Approve still returns 200 when the receipt goes to an undeliverable address. Overview was run at 22:58 UTC on 31 Dec, which is 01:58 on 1 Jan in Tanzania. daily[-1] was 2027-01-01, so the UTC+3 bucketing is confirmed. Frontend checks all passed: live catalogue (5,553 services), star on a card, star shows on Home 'Your favourites', unstar from Home removes it, header star on the new-order screen, 'Email receipts' switch in Settings, Swahili sign-in shows 'Mgeni TechSMM?', admin 'Open tickets 2' chip matches 2 ticket cards. No orders were placed. Demo account left as found: language en, favourites [6497], balance 1000.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/favorites/{service_id}", "issue": "No check that the service exists in the provider catalogue. POST /api/favorites/999999999 returns 200 {favorite:true} and stores the id, using up one of the 50 slots with a ghost entry that Home never shows. The check-then-write is also not atomic, so two parallel requests can push the list past 50."},
+      {"endpoint": "public_user / GET /api/me", "issue": "notification_prefs is returned exactly as stored. Older accounts (the demo account included) have no 'receipts' key, so the API returns prefs without it. The UI and send_receipt both treat a missing key as on, so it works, but the response should merge in defaults: {**default_prefs(), **stored}."},
+      {"endpoint": "GET /api/admin/overview", "issue": "Deposits are bucketed by created_at, not approved_at. A deposit created on one EAT day and approved on another counts on the creation day."},
+      {"endpoint": "GET /api/admin/tickets", "issue": "The list is capped at 100 but open_tickets is an uncapped count. If there are more than 100 open tickets, the count and the list will disagree."},
+      {"endpoint": "send_receipt via asyncio.create_task", "issue": "The task reference is not kept. Python can garbage-collect a running fire-and-forget task, so hold a reference in a set. A backend reload or restart also drops any receipt still in flight; there is no retry."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Services / Home cards", "issues": ["The favourite star is 36x36, below the 44pt touch target. hitSlop=8 brings the hit area to about 52, so this is acceptable, but the visual target is small.", "On web, FavoriteButton's accessibilityState.selected is not exposed as aria-selected. Consider aria-pressed, or accessibilityRole='togglebutton', so screen readers can tell whether the star is on."]},
+      {"screen": "New order", "issues": ["Price per 1,000 shows TSH 3,774 (rate 3774.39) while the total for 1,000 shows TSH 3,775. This is a rounding difference that users may notice."]},
+      {"screen": "Support list (Swahili)", "issues": ["The 'Order #' prefix in app/support/index.tsx:53 is not translated. The category chip labels in app/support/new.tsx:57 use label={c} without t()."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter3_favorites_receipts.py", "/app/test_reports/pytest/pytest_iter3.xml"],
+  "action_items": [
+    "Validate the service id in POST /api/favorites/{id} against the cached catalogue (404 if unknown). Make the 50 cap atomic, e.g. update_one with filter {'favorites.49': {'$exists': False}}.",
+    "Merge default_prefs() into the stored notification_prefs in public_user so 'receipts' is always present.",
+    "Keep references to the receipt background tasks (e.g. in a module-level set with add_done_callback(discard)).",
+    "Optional: bucket deposits by approved_at in admin overview. Translate the 'Order #' prefix and the ticket category chips in Swahili."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1,525 lines, over the 700-line guideline. Split it into routers (auth, orders, deposits, admin, favorites).",
+    "The receipt email template passes the guard: no <form>/<input>, no href/src, all values HTML-escaped, recipient taken only from the DB. The footer does not name the app explicitly (the header shows 'TechSMM'). Consider adding 'Sent by TechSMM' to the footer, as the code email does."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter3_favorites_receipts.py"],
+  "success_rate": {"backend": "91% (10/11)", "frontend": "100%"},
+  "seed_data_creation": "Created 2 TEST_ users (one delivered+...@resend.dev, one @example.com) and 2 TEST Pending deposits (ids 9000xxxxx), plus their notifications. All of these were deleted by id when the tests finished. Audit log rows for them remain.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login is limited to 10 per 15 min per IP; this run used about 6. Creating or editing a file under backend/tests triggers a WatchFiles reload of the backend, which can drop in-flight receipt tasks. Run pytest with -n 0 so module fixtures are shared. Receipt email sends show up in backend.err.log as httpx 202 lines. In this run example.com recipients were accepted (202), while in an earlier run they were rejected as undeliverable.",
+  "rca_of_issue": ""
+}

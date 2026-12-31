@@ -7,6 +7,7 @@ import { RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/src/api";
+import { reorderParams } from "@/src/components/OrderCard";
 import { PlatformIcon } from "@/src/components/PlatformIcon";
 import { Button, Card, ConfirmSheet, ErrorState, InfoRow, ScreenHeader, Skeleton, StatusBadge, Txt } from "@/src/components/ui";
 import { dateTime, num, Order, platformOf, statusColor, tzs } from "@/src/format";
@@ -150,6 +151,7 @@ export default function OrderDetail() {
           </View>
 
           <View style={{ gap: spacing.md }}>
+            <Button title="Order again" icon="repeat" variant="dark" onPress={() => router.push(reorderParams(o))} testID="order-detail-reorder-button" />
             {o.can_refill ? <Button title="Request refill" icon="rotate-ccw" variant="primary" onPress={refill} loading={busy === "refill"} testID="order-detail-refill-button" /> : null}
             {o.can_cancel ? <Button title="Cancel order" icon="x-circle" variant="danger" onPress={() => setConfirmCancel(true)} testID="order-detail-cancel-button" /> : null}
             <Button title="Get help with this order" icon="message-circle" variant="secondary" onPress={() => router.push({ pathname: "/support/new", params: { order: String(o.id) } })} testID="order-detail-support-button" />

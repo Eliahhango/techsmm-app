@@ -3,7 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { useAuth } from "@/src/auth";
-import { useLang } from "@/src/i18n";
+import { useLang, useT } from "@/src/i18n";
 import { AuthShell } from "@/src/components/AuthShell";
 import { Banner, Button, Field, Txt } from "@/src/components/ui";
 import { fonts, spacing } from "@/src/theme";
@@ -14,6 +14,7 @@ export default function SignUp() {
   const router = useRouter();
   const { signUp } = useAuth();
   const { lang } = useLang();
+  const t = useT();
   const params = useLocalSearchParams<{ ref?: string }>();
   const [referral, setReferral] = useState(params.ref ?? "");
   const [username, setUsername] = useState("");
@@ -55,7 +56,7 @@ export default function SignUp() {
       <View style={{ gap: spacing.lg }}>
         <Button title="Create account" variant="dark" onPress={submit} loading={loading} testID="sign-up-submit-button" />
         <Txt muted style={{ textAlign: "center" }}>
-          Already have an account?{" "}
+          {t("Already have an account?")}{" "}
           <Txt style={{ fontFamily: fonts.semibold }} onPress={() => router.replace("/sign-in")} testID="go-to-sign-in-link">
             Sign in
           </Txt>

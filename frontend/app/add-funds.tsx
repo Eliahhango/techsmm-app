@@ -1,5 +1,6 @@
 import Feather from "@react-native-vector-icons/feather";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
@@ -15,6 +16,13 @@ import { fonts, radius, spacing, useTheme } from "@/src/theme";
 
 type Methods = { enabled: boolean; min_tzs: number; max_tzs: number; methods: { id: string; label: string; providers: string[] }[] };
 type Deposit = { id: number; amount_tzs: number; status: string; provider_reference: string | null; phone: string };
+
+const NETWORK_LOGOS: Record<string, number> = {
+  "M-Pesa": require("../assets/images/networks/mpesa.svg"),
+  "Airtel Money": require("../assets/images/networks/airtel.svg"),
+  "Mixx by Yas": require("../assets/images/networks/yas.svg"),
+  Halotel: require("../assets/images/networks/halotel.png"),
+};
 
 const QUICK = [5000, 10000, 25000, 50000, 100000];
 
@@ -131,7 +139,7 @@ export default function AddFunds() {
             testID="add-funds-amount-input"
             style={{ fontSize: 28, fontFamily: fonts.bold }}
           />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -spacing.lg }} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}>
             {QUICK.map((q) => (
               <Chip key={q} label={num(q)} active={value === q} onPress={() => setAmount(String(q))} testID={`add-funds-quick-${q}`} />
             ))}
@@ -155,13 +163,9 @@ export default function AddFunds() {
             </View>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
               {(m?.methods[0]?.providers ?? ["M-Pesa", "Airtel Money", "Mixx by Yas", "Halotel"]).map((p) => (
-                <View key={p} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, height: 30, borderRadius: radius.pill, backgroundColor: colors.surfaceTertiary }}>
-                  <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: colors.surfaceInverse, alignItems: "center", justifyContent: "center" }}>
-                    <Txt variant="caption" color={colors.brand} style={{ fontSize: 9, fontFamily: fonts.bold }}>
-                      {p.slice(0, 1)}
-                    </Txt>
-                  </View>
-                  <Txt variant="caption" style={{ fontFamily: fonts.medium }}>
+                <View key={p} testID={`network-${p.toLowerCase().replace(/\s+/g, "-")}`} style={{ width: "47%", flexGrow: 1, flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, height: 52, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
+                  {NETWORK_LOGOS[p] ? <Image source={NETWORK_LOGOS[p]} style={{ width: 44, height: 28 }} contentFit="contain" accessibilityLabel={`${p} logo`} /> : null}
+                  <Txt variant="caption" style={{ fontFamily: fonts.medium, flex: 1 }} numberOfLines={1}>
                     {p}
                   </Txt>
                 </View>

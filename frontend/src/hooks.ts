@@ -11,3 +11,7 @@ export function useServices() {
     retry: (count, err: any) => err?.status !== 503 && count < 2,
   });
 }
+
+export function useFavorites() {
+  return useQuery({ queryKey: ["favorites"], queryFn: () => api<{ favorites: number[] }>("/favorites").then((r) => r.favorites) });
+}

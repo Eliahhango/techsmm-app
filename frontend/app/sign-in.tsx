@@ -3,6 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { useAuth } from "@/src/auth";
+import { useT } from "@/src/i18n";
 import { AuthShell } from "@/src/components/AuthShell";
 import { Banner, Button, Field, Txt } from "@/src/components/ui";
 import { fonts, spacing } from "@/src/theme";
@@ -10,6 +11,7 @@ import { fonts, spacing } from "@/src/theme";
 export default function SignIn() {
   const router = useRouter();
   const { signIn } = useAuth();
+  const t = useT();
   const [identity, setIdentity] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ identity?: string; password?: string; form?: string }>({});
@@ -46,7 +48,7 @@ export default function SignIn() {
       <View style={{ gap: spacing.lg }}>
         <Button title="Sign in" variant="dark" onPress={submit} loading={loading} testID="sign-in-submit-button" />
         <Txt muted style={{ textAlign: "center" }}>
-          New to TechSMM?{" "}
+          {t("New to TechSMM?")}{" "}
           <Txt style={{ fontFamily: fonts.semibold }} onPress={() => router.replace("/sign-up")} testID="go-to-sign-up-link">
             Create an account
           </Txt>

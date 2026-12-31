@@ -1,0 +1,47 @@
+{
+  "summary": "Iteration 4. Backend: 4/4 pytest pass (tests/test_iter4_admin_accuracy.py). The admin overview counts deposits on the day they were approved (approved_at, EAT): one approved today but created 3 days ago counted today, and one created today but approved yesterday counted yesterday. With 105 TEST tickets inserted, GET /api/admin/tickets returned every non-Closed ticket and its length matched open_tickets. Frontend (390x844): reorder works. A TEST order 990001 was inserted. The Reorder button (44px tall) shows on the Orders tab card and on Home recent orders, and opens /service/6497 with the link and qty=1000 filled in. Order detail 'Order again' does the same. Pricing matches: 'TSH 1,373.12 per 1,000' gives a total of TSH 1,374, and 5,000 gives TSH 6,866 (ceil). Add Funds shows a 2x2 grid with 4 logos that load. The onboarding toggle is 101x44 and Skip is 44x44; both tap and work. In Swahili mode: chips show Oda/Kujaza tena/Kusitisha/Malipo/API/Nyingine (English shows Order..Other, with no cat: prefix). Services cards show 'kwa 1,000 · chini X · juu Y'. 'Oda #N' shows in the support list and thread, order card units show 'Vipande 1,000', and Reorder shows 'Agiza tena'. A few strings are still untranslated (listed below). Language set back to English, favourites unchanged [6497], all test data deleted by id. Confirm order was never tapped. No deprecated Expo packages or SafeAreaView-from-react-native found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/admin/overview", "issue": "Deposits approved before the approved_at field existed (no approved_at) are left out of today_deposits and daily charts. Old data only; consider backfilling approved_at=updated_at."},
+      {"endpoint": "GET /api/admin/tickets", "issue": "No cap now (good). It does one users.find_one per ticket (N+1). Fine at current scale; batch the lookup with $in if the ticket count grows."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "New order quantity input", "issue": "Clearing the quantity field puts 1000 back immediately. The useEffect in app/service/[id].tsx:40-45 runs whenever qty is ''. So backspacing to empty and then typing '5' gives '10005'. Only fill the default once, e.g. with a ref flag.", "testID": "new-order-quantity-input", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Swahili mode - untranslated strings", "issues": [
+        "Services header is still '5,553 services · prices in TSH per 1,000'. The pattern exists in i18n.tsx:145, but app/(tabs)/services.tsx:125 renders two JSX children ({num(...)} plus text), so the whole string never matches. Use one template literal.",
+        "New order insufficient banner 'You need TSH X more to place this order.' is not translated (app/service/[id].tsx:176). The form error 'Insufficient balance. Add ...' and the validation errors ('Enter the full public link...', 'Minimum is', 'Please confirm the order conditions') are also English-only.",
+        "Notification bodies are not translated, e.g. 'A new API key was created. Older keys stop working.' and 'X made their first top-up. TSH 1,000 was added to your wallet.' Titles are translated.",
+        "Admin 7-day chart weekday labels show Sat/Sun/Mon in Swahili mode.",
+        "Ticket order placeholder 'e.g. 128' is not translated."
+      ]},
+      {"screen": "New order", "issues": ["Quantity +/- steppers are 36x36, below the 44pt minimum (app/service/[id].tsx:152)."]},
+      {"screen": "Add Funds", "issues": ["The Halotel logo (wide PNG in a 44x28 box) is very small and hard to read compared with the other three."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter4_admin_accuracy.py", "/app/backend/tests/iter4_seed_order.py", "/app/test_reports/pytest/pytest_iter4.xml"],
+  "action_items": [
+    "Fix the quantity reset in app/service/[id].tsx useEffect so clearing the field does not put 1000 back.",
+    "app/(tabs)/services.tsx:125: render {`${num(filtered.length)} services · prices in TSH per 1,000`} as one string so the i18n pattern matches.",
+    "Add Swahili for the new-order banner, form errors and validation messages, notification bodies, admin weekday labels and the 'e.g. 128' placeholder.",
+    "Make the quantity steppers 44x44.",
+    "Optional: backfill approved_at on old Approved deposits; batch the username lookup in /admin/tickets."
+  ],
+  "critical_code_review_comments": [
+    "The OrderCard Reorder button sits inside a pressable Card. On web the tap correctly went to the Reorder route and did not bubble up to the card. Recheck on a native device.",
+    "The playbook email checks were not run again this round (no email code changed; iteration 3 covered receipts). EMERGENT_EMAIL_KEY is set (count=1)."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter4_admin_accuracy.py", "/app/backend/tests/iter4_seed_order.py"],
+  "success_rate": {"backend": "100% (4/4)", "frontend": "92% (core flows pass; Swahili coverage gaps and the quantity-clear bug)"},
+  "seed_data_creation": "Temporary only, all deleted by id: order 990001, ticket 9900200 plus message test9900200msg, tickets 9900001-9900105, deposits 9800001-9800002. Leftover check returned 0.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "This run used 5 logins (1 pytest, 4 UI). Seed or remove the demo reorder order with `python /app/backend/tests/iter4_seed_order.py insert|delete`. Service 6497 has rate_tzs 1373.12, demo balance is TSH 1,000, and demo favourites are [6497]. Each browser_automation call is a fresh session, so you must log in each time.",
+  "rca_of_issue": "Quantity reset: the effect's condition is `svc.data && !qty`, so the default runs again every time qty becomes ''. Services header: translate() gets the children array, not one string, so PATTERNS[145] never runs."
+}

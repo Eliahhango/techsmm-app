@@ -8,6 +8,11 @@ export function tzs(value: number | null | undefined, opts: { sign?: boolean } =
   return `${sign}TSH ${body}`;
 }
 
+export function tzsRate(value: number | null | undefined) {
+  const n = Number(value || 0);
+  return `TSH ${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
+}
+
 export function num(value: number | string | null | undefined) {
   return Number(value || 0).toLocaleString("en-US");
 }

@@ -2,29 +2,33 @@ import Feather from "@react-native-vector-icons/feather";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/src/api";
 import { useAuth } from "@/src/auth";
+import { useT } from "@/src/i18n";
+import { FavoriteButton } from "@/src/components/FavoriteButton";
 import { PlatformIcon } from "@/src/components/PlatformIcon";
 import { Banner, Button, Card, Chip, ErrorState, Field, InfoRow, ScreenHeader, Skeleton, Txt } from "@/src/components/ui";
-import { num, platformLabel, platformOf, priceFor, Service, tzs } from "@/src/format";
+import { num, platformLabel, platformOf, priceFor, Service, tzs, tzsRate } from "@/src/format";
 import { fonts, radius, spacing, useTheme } from "@/src/theme";
 
 const BAR = 96;
 
 export default function NewOrder() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; link?: string; qty?: string }>();
+  const id = params.id;
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const qc = useQueryClient();
+  const t = useT();
   const { user, refreshUser } = useAuth();
   const svc = useQuery({ queryKey: ["service", id], queryFn: () => api<{ service: Service }>(`/services/${id}`).then((r) => r.service) });
-  const [link, setLink] = useState("");
+  const [link, setLink] = useState(params.link ?? "");
   const [qty, setQty] = useState("");
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState<{ link?: string; qty?: string; agree?: string; form?: string }>({});
@@ -33,9 +37,15 @@ export default function NewOrder() {
   useEffect(() => {
     refreshUser().catch(() => {});
   }, [refreshUser]);
+  const qtyInitialised = useRef(false);
   useEffect(() => {
-    if (svc.data && !qty) setQty(String(Math.max(svc.data.min, Math.min(1000, svc.data.max))));
-  }, [svc.data, qty]);
+    // Fill the default quantity once; after that the customer can clear and retype freely.
+    if (svc.data && !qtyInitialised.current) {
+      qtyInitialised.current = true;
+      const wanted = parseInt(params.qty ?? "", 10);
+      setQty(String(wanted >= svc.data.min && wanted <= svc.data.max ? wanted : Math.max(svc.data.min, Math.min(1000, svc.data.max))));
+    }
+  }, [svc.data, params.qty]);
 
   const s = svc.data;
   const quantity = parseInt(qty || "0", 10) || 0;
@@ -83,7 +93,7 @@ export default function NewOrder() {
 
   return (
     <View testID="new-order-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
-      <ScreenHeader title="New order" />
+      <ScreenHeader title="New order" right={s ? <FavoriteButton serviceId={s.service} size={44} /> : undefined} />
       {svc.isError ? (
         <ErrorState error={svc.error} onRetry={() => svc.refetch()} />
       ) : !s ? (
@@ -111,19 +121,19 @@ export default function NewOrder() {
                 {s.description || s.category}
               </Txt>
               <View style={{ flexDirection: "row", gap: spacing.lg }}>
-                <Txt variant="caption" numeric>
-                  <Txt variant="caption" style={{ fontFamily: fonts.semibold }}>{tzs(s.rate_tzs)}</Txt> / 1,000
+                <Txt variant="caption" numeric style={{ fontFamily: fonts.semibold }}>
+                  {`${tzsRate(s.rate_tzs)} per 1,000`}
                 </Txt>
                 <Txt variant="caption" muted numeric>
-                  Min {num(s.min)} · Max {num(s.max)}
+                  {`Min ${num(s.min)} · Max ${num(s.max)}`}
                 </Txt>
               </View>
               <View style={{ flexDirection: "row", gap: spacing.md }}>
                 <Txt variant="caption" color={s.refill ? colors.success : colors.muted}>
-                  {s.refill ? "✓ Refill supported" : "No refill"}
+                  {s.refill ? "Refill supported" : "No refill"}
                 </Txt>
                 <Txt variant="caption" color={s.cancel ? colors.success : colors.muted}>
-                  {s.cancel ? "✓ Cancel supported" : "No cancel"}
+                  {s.cancel ? "Cancel supported" : "No cancel"}
                 </Txt>
               </View>
             </Card>
@@ -137,19 +147,19 @@ export default function NewOrder() {
                 onChangeText={(t) => setQty(t.replace(/\D/g, ""))}
                 keyboardType="number-pad"
                 error={errors.qty}
-                hint={`Between ${num(s.min)} and ${num(s.max)}`}
+                hint={t(`Between ${num(s.min)} and ${num(s.max)}`)}
                 testID="new-order-quantity-input"
                 right={
                   <View style={{ flexDirection: "row", gap: spacing.sm }}>
                     {[-1, 1].map((d) => (
-                      <Pressable key={d} testID={`new-order-quantity-${d > 0 ? "plus" : "minus"}`} onPress={() => step(d as 1 | -1)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}>
+                      <Pressable key={d} testID={`new-order-quantity-${d > 0 ? "plus" : "minus"}`} onPress={() => step(d as 1 | -1)} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}>
                         <Feather name={d > 0 ? "plus" : "minus"} size={16} color={colors.onSurface} />
                       </Pressable>
                     ))}
                   </View>
                 }
               />
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -spacing.lg }} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}>
                 {presets.map((p) => (
                   <Chip key={p} label={num(p)} active={quantity === p} onPress={() => setQty(String(p))} testID={`new-order-preset-${p}`} />
                 ))}
@@ -160,7 +170,7 @@ export default function NewOrder() {
               <Txt variant="h3" style={{ marginBottom: spacing.sm }}>
                 Order summary
               </Txt>
-              <InfoRow label="Price per 1,000" value={tzs(s.rate_tzs)} mono />
+              <InfoRow label="Price per 1,000" value={tzsRate(s.rate_tzs)} mono />
               <InfoRow label="Quantity" value={num(quantity)} mono />
               <InfoRow label="Available balance" value={tzs(balance)} mono testID="new-order-balance" />
               <InfoRow label="Total" value={<Txt variant="h2" numeric testID="new-order-total">{tzs(total)}</Txt>} last />

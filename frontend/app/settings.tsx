@@ -17,6 +17,7 @@ const PREFS = [
   { key: "account", label: "Account & security" },
   { key: "announcements", label: "Platform announcements" },
   { key: "support", label: "Support replies" },
+  { key: "receipts", label: "Email receipts" },
 ];
 
 export default function Settings() {

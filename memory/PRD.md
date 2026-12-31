@@ -23,3 +23,13 @@ Build a complete premium mobile app for TechSMM (https://techsmm.vercel.app/, re
 - Open from iteration 2: open-ticket count vs list mismatch, 44px onboarding taps, a few English strings in Swahili mode, referral code uniqueness index, admin "today" uses UTC
 - P1: Rate limits trusting X-Forwarded-For / in-memory; `/api/v2` non-object JSON 500; 44px chip touch targets; Switch accessibility state; app UI translations for chosen language (+ Swahili); toast overlapping header
 - P2: Admin panel (approve deposits, reply tickets), mass order, 2FA, split server.py
+
+## Iteration 3 (2026-12-31)
+- Done: branded receipt emails (order Completed, deposit Approved; Settings toggle), favourite services (star + Home section), admin open-ticket count = list, Tanzania-time daily sales, more Swahili. Fixed: favourite must exist + atomic 50 cap, prefs defaults merged, background email tasks kept referenced.
+- Decision: user asked for a Go backend; Emergent only supports FastAPI + MongoDB for Expo apps, so backend stays Python.
+- Open: today's deposits grouped by creation not approval date, admin ticket list capped at 100, price display rounding (per-1,000 vs total), Swahili "Order #" prefix + ticket category chips, star a11y state on web, receipt footer brand name, Snippe keys still missing.
+
+## Iteration 4 (2026-12-31)
+- Done: deposits by approval day, full open-ticket list, 2-decimal per-1,000 price, Swahili for ticket topics/order labels/units/price lines/notification titles, Reorder (cards + order detail, prefilled link & quantity), 44px small buttons & onboarding pills, real network logos (M-Pesa, Airtel, Yas SVG; Halotel PNG) on Add Funds.
+- Fixed after test: quantity field clears properly, services header translates, +/- buttons 44px.
+- Open: Swahili for insufficient-balance banner/form errors/notification bodies/admin weekdays/"e.g. 128"; Halotel logo small; backfill approved_at for old deposits; admin ticket username N+1 lookups; Snippe keys missing.

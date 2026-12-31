@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/src/api";
 import { Button, Card, EmptyState, ErrorState, ScreenHeader, SkeletonList, StatusBadge, Txt } from "@/src/components/ui";
 import { shortDate } from "@/src/format";
+import { useT } from "@/src/i18n";
 import { spacing, useTheme } from "@/src/theme";
 
 type Ticket = { id: number; subject: string; category: string; status: string; related_order_id: number | null; updated_at: string };
@@ -14,6 +15,7 @@ export default function Tickets() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const t = useT();
   const q = useQuery({ queryKey: ["tickets"], queryFn: () => api<{ tickets: Ticket[] }>("/tickets").then((r) => r.tickets) });
 
   return (
@@ -40,7 +42,7 @@ export default function Tickets() {
             <Card testID={`ticket-card-${item.id}`} onPress={() => router.push(`/support/${item.id}`)} style={{ gap: spacing.sm }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <Txt variant="label" muted numeric>
-                  #{item.id} · {item.category}
+                  #{item.id} · {t(`cat:${item.category}`)}
                 </Txt>
                 <StatusBadge status={item.status} />
               </View>
@@ -48,7 +50,7 @@ export default function Tickets() {
                 {item.subject}
               </Txt>
               <Txt variant="caption" muted>
-                {item.related_order_id ? `Order #${item.related_order_id} · ` : ""}Updated {shortDate(item.updated_at)}
+                {item.related_order_id ? `${t(`Order #${item.related_order_id}`)} · ` : ""}{t("Updated")} {shortDate(item.updated_at)}
               </Txt>
             </Card>
           )}

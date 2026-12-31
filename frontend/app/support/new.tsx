@@ -52,9 +52,9 @@ export default function NewTicket() {
       <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.lg, gap: spacing.xl, paddingBottom: insets.bottom + spacing.xl }}>
         <View style={{ gap: spacing.sm }}>
           <Txt variant="label">Topic</Txt>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -spacing.lg }} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}>
             {CATEGORIES.map((c) => (
-              <Chip key={c} label={c} active={category === c} onPress={() => setCategory(c)} testID={`ticket-category-${c.toLowerCase()}`} />
+              <Chip key={c} label={`cat:${c}`} active={category === c} onPress={() => setCategory(c)} testID={`ticket-category-${c.toLowerCase()}`} />
             ))}
           </ScrollView>
         </View>

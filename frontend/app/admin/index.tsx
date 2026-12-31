@@ -9,6 +9,7 @@ import { api } from "@/src/api";
 import { Button, Card, Chip, EmptyState, ErrorState, ScreenHeader, Skeleton, StatusBadge, Txt } from "@/src/components/ui";
 import { dateTime, shortDate, tzs } from "@/src/format";
 import { useToast } from "@/src/toast";
+import { useT } from "@/src/i18n";
 import { radius, spacing, useTheme } from "@/src/theme";
 
 type Overview = { today_sales: number; today_deposits: number; today_orders: number; users: number; pending_deposits: number; open_tickets: number; daily: { date: string; sales: number; deposits: number }[] };
@@ -25,6 +26,7 @@ export default function Admin() {
   const [busy, setBusy] = useState<string | null>(null);
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
+  const tr = useT();
   const ov = useQuery({ queryKey: ["admin-overview"], enabled: isAdmin, retry: false, queryFn: () => api<Overview>("/admin/overview") });
   const deps = useQuery({ queryKey: ["admin-deposits"], enabled: isAdmin, retry: false, queryFn: () => api<{ deposits: Dep[] }>("/admin/deposits?status=Pending").then((r) => r.deposits) });
   const tickets = useQuery({ queryKey: ["admin-tickets"], enabled: isAdmin, retry: false, queryFn: () => api<{ tickets: Ticket[] }>("/admin/tickets").then((r) => r.tickets) });
@@ -142,7 +144,7 @@ export default function Admin() {
                 </Txt>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                   <Txt variant="caption" muted>
-                    Updated {shortDate(t.updated_at)}
+                    {tr("Updated")} {shortDate(t.updated_at)}
                   </Txt>
                   {t.status !== "Closed" ? <Button title="Close ticket" small variant="secondary" loading={busy === `c${t.id}`} onPress={() => act(`c${t.id}`, `/admin/tickets/${t.id}/close`, "Ticket closed")} testID={`admin-close-${t.id}`} /> : null}
                 </View>

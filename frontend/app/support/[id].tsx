@@ -66,8 +66,8 @@ export default function TicketThread() {
               <View style={{ gap: 4, paddingBottom: spacing.md }}>
                 <Txt variant="h3">{t?.subject}</Txt>
                 <Txt variant="caption" muted>
-                  {t?.category}
-                  {t?.related_order_id ? ` · Order #${t.related_order_id}` : ""}
+                  {tr(`cat:${t?.category ?? "Other"}`)}
+                  {t?.related_order_id ? ` · ${tr(`Order #${t.related_order_id}`)}` : ""}
                 </Txt>
               </View>
             }
@@ -79,7 +79,7 @@ export default function TicketThread() {
                     <Txt color={mine ? colors.onSurfaceInverse : colors.onSurface}>{item.message}</Txt>
                   </View>
                   <Txt variant="caption" muted style={{ alignSelf: mine ? "flex-end" : "flex-start" }}>
-                    {mine ? tr("You") : item.is_admin ? "TechSMM Support" : item.author_username} · {dateTime(item.created_at)}
+                    {mine ? tr("You") : item.is_admin ? tr("TechSMM Support") : item.author_username} · {dateTime(item.created_at)}
                   </Txt>
                 </View>
               );

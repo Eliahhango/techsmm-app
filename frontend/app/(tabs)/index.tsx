@@ -12,8 +12,9 @@ import { OrderCard } from "@/src/components/OrderCard";
 import { PlatformIcon } from "@/src/components/PlatformIcon";
 import { Banner, Card, EmptyState, ErrorState, IconButton, SectionTitle, Skeleton, Txt } from "@/src/components/ui";
 import { WalletCard } from "@/src/components/WalletCard";
-import { greeting, Order, PLATFORMS, PlatformKey, platformOf, shortDate, tzs } from "@/src/format";
-import { useServices } from "@/src/hooks";
+import { greeting, Order, PLATFORMS, PlatformKey, platformOf, shortDate, tzs, tzsRate } from "@/src/format";
+import { useFavorites, useServices } from "@/src/hooks";
+import { FavoriteButton } from "@/src/components/FavoriteButton";
 import { usesNativeTabs } from "@/src/navigation";
 import { fonts, radius, spacing, useTheme } from "@/src/theme";
 
@@ -42,6 +43,11 @@ export default function Home() {
     },
   });
   const services = useServices();
+  const favs = useFavorites();
+  const favourites = useMemo(() => {
+    const ids = favs.data ?? [];
+    return (services.data ?? []).filter((s) => ids.includes(s.service)).sort((a, b) => ids.indexOf(b.service) - ids.indexOf(a.service));
+  }, [favs.data, services.data]);
 
   const platforms = useMemo(() => {
     const keys = new Set<PlatformKey>();
@@ -139,6 +145,26 @@ export default function Home() {
               </View>
             ) : null}
 
+            {favourites.length ? (
+              <View style={{ gap: spacing.md }} testID="home-favourites">
+                <SectionTitle title="Your favourites" />
+                {favourites.slice(0, 6).map((s) => (
+                  <Card key={s.service} testID={`home-favourite-${s.service}`} onPress={() => router.push(`/service/${s.service}`)} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+                    <PlatformIcon platform={platformOf(`${s.category} ${s.name}`)} size={40} />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Txt variant="label" numberOfLines={1} style={{ fontFamily: fonts.semibold }}>
+                        {s.name}
+                      </Txt>
+                      <Txt variant="caption" muted numeric>
+                        {`${tzsRate(s.rate_tzs)} per 1,000`}
+                      </Txt>
+                    </View>
+                    <FavoriteButton serviceId={s.service} />
+                  </Card>
+                ))}
+              </View>
+            ) : null}
+
             {picks.length ? (
               <View style={{ gap: spacing.md }}>
                 <SectionTitle title="Start an order" />
@@ -150,7 +176,7 @@ export default function Home() {
                         {s.name}
                       </Txt>
                       <Txt variant="caption" muted numeric>
-                        {tzs(s.rate_tzs)} per 1,000
+                        {`${tzsRate(s.rate_tzs)} per 1,000`}
                       </Txt>
                     </View>
                     <Feather name="chevron-right" size={18} color={colors.muted} />

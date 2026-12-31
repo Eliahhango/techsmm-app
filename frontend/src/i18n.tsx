@@ -113,7 +113,15 @@ const SW: Record<string, string> = {
   "Share your code. You get credit when a friend's first top-up completes.": "Shiriki msimbo wako. Unapata salio malipo ya kwanza ya rafiki yakikamilika.",
   "No pending deposits": "Hakuna amana zinazosubiri", "No tickets": "Hakuna tiketi", "Payments confirmed by Snippe are credited automatically.": "Malipo yaliyothibitishwa na Snippe huingizwa moja kwa moja.",
   "Customer tickets will appear here.": "Tiketi za wateja zitaonekana hapa.", "Net order sales (charges minus refunds) per day.": "Mauzo halisi ya oda kwa siku (gharama ukitoa marejesho).",
-  "Your referral code": "Msimbo wako wa rufaa", You: "Wewe", "Share invite": "Shiriki mwaliko", "Copy code": "Nakili msimbo", Invited: "Walioalikwa", Rewarded: "Waliolipwa", Earned: "Ulichopata",
+  "Your referral code": "Msimbo wako wa rufaa", "Order again": "Agiza tena", Reorder: "Agiza tena",
+  "cat:Order": "Oda", "cat:Refill": "Kujaza tena", "cat:Cancel": "Kusitisha", "cat:Payment": "Malipo", "cat:API": "API", "cat:Other": "Nyingine",
+  "Refill supported": "Kujaza tena kunapatikana", "No refill": "Hakuna kujaza tena", "Cancel supported": "Kusitisha kunapatikana", "No cancel": "Hakuna kusitisha",
+  "Welcome to TechSMM": "Karibu TechSMM", "Funds added ": "Pesa imeongezwa", "Referral reward": "Zawadi ya rufaa", "Password changed": "Nenosiri limebadilishwa",
+  "API key generated": "Ufunguo wa API umeundwa", "Payment underpaid": "Malipo pungufu", "Mobile money · Snippe": "Pesa ya simu · Snippe",
+  "Verify your email, add funds and place your first order.": "Thibitisha barua pepe, ongeza pesa na weka oda yako ya kwanza.",
+  "Your password was updated.": "Nenosiri lako limesasishwa.", "Your email address is confirmed.": "Barua pepe yako imethibitishwa.",
+  "Open tickets ": "Tiketi wazi", "Customer": "Mteja", Updated: "Imesasishwa", "TechSMM Support": "Msaada wa TechSMM",
+  "Your favourites": "Unazopenda", "Email receipts": "Risiti kwa barua pepe", Refill_: "Kujaza tena", Payment_: "Malipo", API: "API", You: "Wewe", "Share invite": "Shiriki mwaliko", "Copy code": "Nakili msimbo", Invited: "Walioalikwa", Rewarded: "Waliolipwa", Earned: "Ulichopata",
   // Admin
   "Today's sales": "Mauzo ya leo", "Today's deposits": "Amana za leo", Users: "Watumiaji", "Last 7 days": "Siku 7 zilizopita",
   "Pending deposits": "Amana zinazosubiri", "Open tickets": "Tiketi wazi", Approve: "Idhinisha", Reject: "Kataa", "Close ticket": "Funga tiketi",
@@ -122,15 +130,28 @@ const SW: Record<string, string> = {
 const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Order #(\d+)$/, (m) => `Oda #${m[1]}`],
   [/^Ticket #(\d+)$/, (m) => `Tiketi #${m[1]}`],
+  [/^(.+) per 1,000$/, (m) => `${m[1]} kwa 1,000`],
+  [/^per 1,000 · min (.+) · max (.+)$/, (m) => `kwa 1,000 · chini ${m[1]} · juu ${m[2]}`],
+  [/^Min (.+) · Max (.+)$/, (m) => `Chini ${m[1]} · Juu ${m[2]}`],
+  [/^Between (.+) and (.+)$/, (m) => `Kati ya ${m[1]} na ${m[2]}`],
+  [/^(.+) units · (.+)$/, (m) => `Vipande ${m[1]} · ${m[2]}`],
+  [/^Refund · Order #(\d+)$/, (m) => `Marejesho · Oda #${m[1]}`],
+  [/^Order #(\d+) placed$/, (m) => `Oda #${m[1]} imewekwa`],
+  [/^Order #(\d+) is (.+)$/, (m) => `Oda #${m[1]}: ${SW[m[2].replace(/^./, (c) => c.toUpperCase())] ?? m[2]}`],
+  [/^Refund for order #(\d+)$/, (m) => `Marejesho ya oda #${m[1]}`],
+  [/^Reply on ticket #(\d+)$/, (m) => `Jibu kwenye tiketi #${m[1]}`],
+  [/^Deposit #(\d+)$/, (m) => `Amana #${m[1]}`],
   [/^Pay (.+)$/, (m) => `Lipa ${m[1]}`],
   [/^(\d[\d,]*) services · prices in TSH per 1,000$/, (m) => `Huduma ${m[1]} · bei kwa TSH kwa 1,000`],
   [/^Resend code in (\d+)s$/, (m) => `Tuma tena baada ya sekunde ${m[1]}`],
 ];
 
 export function translate(text: string, lang: Lang): string {
-  if (lang === "en" || !text) return text;
+  if (!text) return text;
+  if (lang === "en") return text.startsWith("cat:") ? text.slice(4) : text;
   const hit = SW[text];
   if (hit) return hit;
+  if (text.startsWith("cat:")) return text.slice(4);
   for (const [re, fn] of PATTERNS) {
     const m = text.match(re);
     if (m) return fn(m);
