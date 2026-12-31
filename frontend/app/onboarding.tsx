@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Txt } from "@/src/components/ui";
 import { storage } from "@/src/utils/storage";
+import { useLang } from "@/src/i18n";
 import { radius, spacing, useTheme } from "@/src/theme";
 
 const SLIDES = [
@@ -21,6 +22,7 @@ export default function Onboarding() {
   const { width } = useWindowDimensions();
   const router = useRouter();
   const [index, setIndex] = useState(0);
+  const { lang, setLang } = useLang();
   const list = useRef<FlatList>(null);
 
   const finish = async (path: "/sign-up" | "/sign-in") => {
@@ -34,9 +36,14 @@ export default function Onboarding() {
         <View style={{ backgroundColor: colors.surfaceInverse, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }}>
           <Image source={require("../assets/images/techsmm-logo.png")} style={{ width: 110, height: 23 }} contentFit="contain" />
         </View>
-        <Txt variant="label" muted onPress={() => finish("/sign-in")} testID="onboarding-skip-button">
-          Skip
-        </Txt>
+        <View style={{ flexDirection: "row", gap: spacing.lg, alignItems: "center" }}>
+          <Txt variant="label" onPress={() => setLang(lang === "sw" ? "en" : "sw")} testID="onboarding-language-toggle">
+            {lang === "sw" ? "English" : "Kiswahili"}
+          </Txt>
+          <Txt variant="label" muted onPress={() => finish("/sign-in")} testID="onboarding-skip-button">
+            Skip
+          </Txt>
+        </View>
       </View>
       <FlatList
         ref={list}

@@ -1,0 +1,49 @@
+{
+  "summary": "Iteration 2: tested the admin area, referral rewards, Swahili i18n and two regressions. Backend: 17/17 pytest passed. Covered: 403 on every /api/admin/* route for non-admins, overview, deposits and tickets endpoints, close, approve/reject 404/409, end-to-end referral reward (TEST inviter gets TSH 1,000 exactly once across 2 approved deposits), invalid code 400, lowercase code accepted, language 'sw' persisted and 'xx' returns 400. Frontend: Settings > Kiswahili translates tabs (Nyumbani/Huduma/Oda/Pochi/Wasifu), home, wallet, orders, profile, settings, referrals and admin; switching back to English restores the UI. The onboarding toggle works logged out. Admin screen shows stats, a 7-bar chart and chips; closing a ticket and replying in an admin thread both work. Referrals screen opens from both the profile row and the home card, and copy shows a toast. The sign-up referral field works, an invalid code shows a banner and ?ref= prefills the field. Regressions pass: reload on /reseller stays signed in, and the API key confirm and new-key sheets never show together. Bugs found: the onboarding Swahili choice is lost after sign-up; the admin ticket thread labels the customer's message 'You'; non-admins can open /admin with no guard; the 'Open tickets' chip count does not match the list; a few strings stay English; onboarding touch targets are too small. Deprecated packages detected: none.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/register", "issue": "There is no unique index on users.referral_code and no retry when generating it (secrets.token_hex(3), a 6-hex code). If two users get the same code, find_one credits an arbitrary inviter. Add a unique index and retry on collision."},
+      {"endpoint": "POST /api/register", "issue": "Registration ignores the language the user picked in onboarding and always stores 'en'. Combined with LangSync, this resets the UI to English after sign-up."},
+      {"endpoint": "GET /api/admin/overview", "issue": "'Today' and the 7-day buckets use UTC dates, but users are in EAT (+3). Sales between 00:00 and 03:00 local time land on the previous day."},
+      {"endpoint": "POST /api/tickets/{id}/messages", "issue": "When the admin replies on a ticket they own themselves (demo is both admin and customer), the ticket is marked 'Answered'. Edge case."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "support/[id].tsx thread", "issue": "When the admin opens a customer's ticket, the customer's message is labelled 'You'. Line 82 uses is_admin ? 'TechSMM Support' : 'You' and ignores who is viewing. Use author_username when the message is not the viewer's own.", "testID": "ticket-thread-screen", "priority": "MEDIUM"},
+      {"component": "admin/index.tsx", "issue": "There is no role guard. A non-admin who opens /admin sees skeleton stats and a misleading 'No pending deposits' empty state while react-query retries the 403s. Redirect non-admins or show an access-denied state, and turn off retry on 403.", "testID": "admin-screen", "priority": "MEDIUM"},
+      {"component": "admin/index.tsx tickets chip", "issue": "The 'Open tickets' chip counts only Pending tickets, but the list below shows every status, including Closed and Answered. Filter the list to open tickets or rename the chip.", "testID": "admin-tab-tickets", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Onboarding language > sign-up", "issue": "After picking Kiswahili on onboarding and signing up, the verify-email screen and the rest of the app switch back to English. Register stores language 'en', and LangSync (_layout.tsx:48) then overrides the local choice. Send the local language on register, or PUT preferences right after sign-up.", "affected_testIDs": ["onboarding-language-toggle", "sign-up-submit-button"]}
+    ],
+    "design_issues": [
+      {"screen": "Onboarding", "issues": ["The language toggle hit area is 55x18 px and Skip is 31x18 px, both below the 44px minimum. Add padding or hitSlop."]},
+      {"screen": "Swahili mode", "issues": ["These strings stay English: 'New to TechSMM?' (sign-in), 'Already have an account?' (sign-up), 'Updated <date>' on admin ticket cards, 'You' and 'TechSMM Support' in the ticket thread, and the 'Other' category. Weekday names on the chart are acceptable."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_admin_referrals.py", "/app/test_reports/pytest/pytest_iter2.xml"],
+  "action_items": [
+    "Fix the ticket thread author label for admin viewers (app/support/[id].tsx:82).",
+    "Add an admin role guard or access-denied state to /admin, and set retry: false on 403.",
+    "Keep the onboarding language choice through sign-up: send language on register, or call PUT /account/preferences after signUp.",
+    "Make the admin 'Open tickets' chip count match the list.",
+    "Give the onboarding language toggle and Skip a touch area of at least 44px.",
+    "Translate the remaining English strings listed in design_issues.",
+    "Optional: add a unique index on users.referral_code with retry; use EAT day boundaries in the admin overview."
+  ],
+  "critical_code_review_comments": [
+    "reward_referral claims the reward atomically (update_one with referral_rewarded False). Verified that it pays exactly once.",
+    "admin_reject returns 409 for a missing deposit, not 404. Acceptable but inconsistent with approve.",
+    "Swahili referral share text and the toast are hardcoded with lang checks instead of going through the i18n dictionary."
+  ],
+  "updated_files": ["/app/backend/tests/test_admin_referrals.py"],
+  "success_rate": {"backend": "100% (17/17)", "frontend": "~90% (all requested flows work; 1 integration bug, 3 UI bugs)"},
+  "seed_data_creation": "Created TEST users 10, 11 and 12, tickets 3, 4 and 5, and temporary pending deposits. All were deleted by id afterwards. The demo account's language is back to 'en'. Its API key was generated during the sheet test and then revoked, so it is back to no key.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run test_admin_referrals.py with -n 0. Register is rate-limited to 5 per hour per IP, and this suite uses 3. The demo account (id 1) already has 1 referral (ref_friend17984, created by the main agent) and TSH 1,000 balance. The reseller revoke confirm button's text is 'Revoke key'. The demo account has no tickets left from this run.",
+  "rca_of_issue": "Onboarding language reset: LangProvider stores the local choice, but LangSync in _layout.tsx sets lang from user.language whenever the user loads. The register endpoint always writes language 'en', so the local 'sw' is overwritten right after sign-up."
+}

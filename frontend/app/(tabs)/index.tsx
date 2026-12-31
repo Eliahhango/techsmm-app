@@ -191,6 +191,17 @@ export default function Home() {
               </View>
             ) : null}
 
+            <Card onPress={() => router.push("/referrals")} testID="home-referral-card" style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+              <Feather name="gift" size={22} color={colors.onSurface} />
+              <View style={{ flex: 1 }}>
+                <Txt variant="h3">Invite friends, earn TSH 1,000</Txt>
+                <Txt variant="caption" muted>
+                  {"Share your code. You get credit when a friend's first top-up completes."}
+                </Txt>
+              </View>
+              <Feather name="arrow-right" size={18} color={colors.onSurface} />
+            </Card>
+
             <Card onPress={() => router.push("/support")} testID="home-support-card" style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.brandTertiary, borderColor: colors.brandTertiary }}>
               <Feather name="message-circle" size={22} color={colors.onBrandTertiary} />
               <View style={{ flex: 1 }}>

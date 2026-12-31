@@ -19,6 +19,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } fr
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { statusColor, statusLabel } from "@/src/format";
+import { translate, useLang } from "@/src/i18n";
 import { fonts, makeStyles, radius, shadow, spacing, useTheme } from "@/src/theme";
 
 type Variant = "display" | "title" | "h2" | "h3" | "body" | "bodyMedium" | "label" | "caption" | "overline";
@@ -44,6 +45,8 @@ export function Txt({
   ...rest
 }: TextProps & { variant?: Variant; color?: string; muted?: boolean; numeric?: boolean }) {
   const { colors } = useTheme();
+  const { lang } = useLang();
+  const children = typeof rest.children === "string" ? translate(rest.children, lang) : rest.children;
   return (
     <Text
       {...rest}
@@ -53,7 +56,9 @@ export function Txt({
         numeric && { fontVariant: ["tabular-nums"] },
         style,
       ]}
-    />
+    >
+      {children}
+    </Text>
   );
 }
 
@@ -165,6 +170,7 @@ export function Field({
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
+  const { lang } = useLang();
   return (
     <View style={{ gap: spacing.sm }}>
       {label ? <Txt variant="label">{label}</Txt> : null}
@@ -188,6 +194,7 @@ export function Field({
           secureTextEntry={secure && hidden}
           autoCapitalize="none"
           {...props}
+          placeholder={props.placeholder ? translate(props.placeholder, lang) : undefined}
           onFocus={(e) => {
             setFocused(true);
             props.onFocus?.(e);

@@ -11,6 +11,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ErrorBoundary } from "@/src/components/error-boundary";
 import { ConfirmSheet } from "@/src/components/ui";
 import { AuthProvider, useAuth } from "@/src/auth";
+import { LangProvider, useLang } from "@/src/i18n";
 import { queryClient } from "@/src/query-client";
 import { ToastProvider } from "@/src/toast";
 import { useTheme } from "@/src/theme";
@@ -40,6 +41,15 @@ function SessionExpiredSheet() {
   );
 }
 
+function LangSync() {
+  const { user } = useAuth();
+  const { setLang } = useLang();
+  useEffect(() => {
+    if (user?.language === "sw" || user?.language === "en") setLang(user.language);
+  }, [user?.language, setLang]);
+  return null;
+}
+
 export default function RootLayout() {
   const { colors } = useTheme();
   const [loaded, error] = useFonts({
@@ -58,8 +68,10 @@ export default function RootLayout() {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <KeyboardProvider>
+            <LangProvider>
             <AuthProvider>
               <ToastProvider>
+                <LangSync />
                 <StatusBar style="dark" />
                 <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface }, animation: "slide_from_right" }}>
                   <Stack.Screen name="index" options={{ animation: "fade" }} />
@@ -69,6 +81,7 @@ export default function RootLayout() {
                 <SessionExpiredSheet />
               </ToastProvider>
             </AuthProvider>
+            </LangProvider>
           </KeyboardProvider>
         </QueryClientProvider>
       </ErrorBoundary>

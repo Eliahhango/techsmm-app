@@ -4,6 +4,7 @@ import { NativeTabs } from "expo-router/unstable-native-tabs";
 import { Platform, View } from "react-native";
 
 import { useAuth } from "@/src/auth";
+import { useT } from "@/src/i18n";
 import { usesNativeTabs } from "@/src/navigation";
 import { fonts, useTheme } from "@/src/theme";
 
@@ -18,6 +19,7 @@ const TABS = [
 export default function TabsLayout() {
   const { colors } = useTheme();
   const { token, ready } = useAuth();
+  const tr = useT();
   if (ready && !token) return <Redirect href="/sign-in" />;
 
   if (usesNativeTabs) {
@@ -26,7 +28,7 @@ export default function TabsLayout() {
         {TABS.map((t) => (
           <NativeTabs.Trigger key={t.name} name={t.name}>
             <NativeTabs.Trigger.Icon sf={t.sf as any} />
-            <NativeTabs.Trigger.Label>{t.label}</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger.Label>{tr(t.label)}</NativeTabs.Trigger.Label>
           </NativeTabs.Trigger>
         ))}
       </NativeTabs>
@@ -49,7 +51,7 @@ export default function TabsLayout() {
           key={t.name}
           name={t.name}
           options={{
-            title: t.label,
+            title: tr(t.label),
             tabBarButtonTestID: `tab-${t.name === "index" ? "home" : t.name}`,
             tabBarIcon: ({ focused, color }) => (
               <View style={{ width: 44, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: focused ? colors.brand : "transparent" }}>

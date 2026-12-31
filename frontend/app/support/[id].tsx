@@ -7,12 +7,14 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/src/api";
+import { useAuth } from "@/src/auth";
 import { ErrorState, ScreenHeader, SkeletonList, StatusBadge, Txt } from "@/src/components/ui";
 import { dateTime } from "@/src/format";
 import { useToast } from "@/src/toast";
+import { useT } from "@/src/i18n";
 import { fonts, radius, spacing, useTheme } from "@/src/theme";
 
-type Msg = { id: string; message: string; is_admin: boolean; author_username: string; created_at: string };
+type Msg = { id: string; message: string; is_admin: boolean; author_user_id: number; author_username: string; created_at: string };
 type Ticket = { id: number; subject: string; status: string; category: string; related_order_id: number | null };
 
 export default function TicketThread() {
@@ -20,6 +22,8 @@ export default function TicketThread() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const tr = useT();
+  const { user } = useAuth();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const list = useRef<FlatList>(null);
@@ -68,14 +72,14 @@ export default function TicketThread() {
               </View>
             }
             renderItem={({ item }) => {
-              const mine = !item.is_admin;
+              const mine = item.author_user_id === user?.id;
               return (
                 <View style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "82%", gap: 4 }}>
                   <View style={{ backgroundColor: mine ? colors.surfaceInverse : colors.surfaceTertiary, borderRadius: radius.lg, borderBottomRightRadius: mine ? 6 : radius.lg, borderBottomLeftRadius: mine ? radius.lg : 6, padding: spacing.md }}>
                     <Txt color={mine ? colors.onSurfaceInverse : colors.onSurface}>{item.message}</Txt>
                   </View>
                   <Txt variant="caption" muted style={{ alignSelf: mine ? "flex-end" : "flex-start" }}>
-                    {item.is_admin ? "TechSMM Support" : "You"} · {dateTime(item.created_at)}
+                    {mine ? tr("You") : item.is_admin ? "TechSMM Support" : item.author_username} · {dateTime(item.created_at)}
                   </Txt>
                 </View>
               );
@@ -86,7 +90,7 @@ export default function TicketThread() {
               testID="ticket-reply-input"
               value={text}
               onChangeText={setText}
-              placeholder={t?.status === "Closed" ? "This ticket is closed" : "Write a reply…"}
+              placeholder={t?.status === "Closed" ? tr("This ticket is closed") : tr("Write a reply…")}
               editable={t?.status !== "Closed"}
               placeholderTextColor={colors.muted}
               multiline

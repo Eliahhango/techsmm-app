@@ -1,8 +1,9 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
 import { useAuth } from "@/src/auth";
+import { useLang } from "@/src/i18n";
 import { AuthShell } from "@/src/components/AuthShell";
 import { Banner, Button, Field, Txt } from "@/src/components/ui";
 import { fonts, spacing } from "@/src/theme";
@@ -12,6 +13,9 @@ type Errors = Partial<Record<"username" | "email" | "password" | "confirm" | "fo
 export default function SignUp() {
   const router = useRouter();
   const { signUp } = useAuth();
+  const { lang } = useLang();
+  const params = useLocalSearchParams<{ ref?: string }>();
+  const [referral, setReferral] = useState(params.ref ?? "");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,7 +33,7 @@ export default function SignUp() {
     if (Object.keys(e).length) return;
     setLoading(true);
     try {
-      const sent = await signUp({ username, email: email.trim(), password, password_confirmation: confirm });
+      const sent = await signUp({ username, email: email.trim(), password, password_confirmation: confirm, referral_code: referral.trim() || undefined, language: lang });
       router.replace({ pathname: "/verify-email", params: { sent: sent ? "1" : "0", from: "signup" } });
     } catch (err: any) {
       setErrors({ form: err.message });
@@ -45,7 +49,8 @@ export default function SignUp() {
         <Field label="Username" icon="at-sign" value={username} onChangeText={setUsername} placeholder="yourname" error={errors.username} testID="sign-up-username-input" />
         <Field label="Email" icon="mail" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" error={errors.email} testID="sign-up-email-input" />
         <Field label="Password" icon="lock" value={password} onChangeText={setPassword} placeholder="Create a password" secure error={errors.password} hint="8+ characters, upper & lowercase, a number" testID="sign-up-password-input" />
-        <Field label="Confirm password" icon="lock" value={confirm} onChangeText={setConfirm} placeholder="Repeat password" secure error={errors.confirm} testID="sign-up-confirm-input" onSubmitEditing={submit} />
+        <Field label="Confirm password" icon="lock" value={confirm} onChangeText={setConfirm} placeholder="Repeat password" secure error={errors.confirm} testID="sign-up-confirm-input" />
+        <Field label="Referral code (optional)" icon="gift" value={referral} onChangeText={(v) => setReferral(v.toUpperCase())} placeholder="ABC123" autoCapitalize="characters" testID="sign-up-referral-input" />
       </View>
       <View style={{ gap: spacing.lg }}>
         <Button title="Create account" variant="dark" onPress={submit} loading={loading} testID="sign-up-submit-button" />

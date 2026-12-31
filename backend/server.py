@@ -52,7 +52,9 @@ SERVICES_REFRESH_S = 6 * 3600
 ORDER_POLL_S = 60
 OPEN_STATUSES = ["Pending", "Processing", "In progress"]
 ALLOWED_STATUSES = {"Pending", "Processing", "In progress", "Completed", "Partial", "Canceled"}
-LANGUAGES = {"en", "ru", "tr", "bp", "ko", "ar", "bn"}
+REFERRAL_REWARD = 1000
+ADMIN_EMAIL = (os.environ.get("ADMIN_EMAIL") or "demo@techsmm.app").strip().lower()
+LANGUAGES = {"en", "sw", "ru", "tr", "bp", "ko", "ar", "bn"}
 PAYMENT_METHODS = [{"id": "snippe", "label": "Mobile money — M-Pesa, Airtel, Mixx by Yas, Halotel",
                     "currency": "TZS", "providers": ["M-Pesa", "Airtel Money", "Mixx by Yas", "Halotel"]}]
 
@@ -159,7 +161,8 @@ def public_user(u: dict) -> dict:
             "status": u.get("status", "active"), "language": u.get("language", "en"),
             "timezone": u.get("timezone", 10800), "email_verified": bool(u.get("email_verified")),
             "notification_prefs": u.get("notification_prefs") or default_prefs(),
-            "has_api_key": bool(u.get("api_key")), "created_at": u.get("created_at")}
+            "has_api_key": bool(u.get("api_key")), "created_at": u.get("created_at"),
+            "referral_code": u.get("referral_code")}
 
 
 def default_prefs() -> dict:
@@ -514,9 +517,23 @@ async def settle_deposit(deposit: dict, paid: Optional[float], source: str) -> d
         return {"ok": True, "duplicate": True}
     await db.users.update_one({"id": deposit["user_id"]}, {"$inc": {"balance_tzs": deposit["amount_tzs"]}})
     await audit(deposit["user_id"], "deposit.paid", "deposit", deposit["id"])
+    await reward_referral(deposit["user_id"])
     await notify(deposit["user_id"], "payments", "Funds added", f"TSH {int(deposit['amount_tzs']):,} was added to your wallet.",
                  {"type": "deposit", "id": deposit["id"]})
     return {"ok": True}
+
+
+async def reward_referral(user_id: int):
+    """Pay the inviter once, when the invited user's first top-up completes."""
+    u = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if not u or not u.get("referred_by") or u.get("referral_rewarded"):
+        return
+    claimed = await db.users.update_one({"id": user_id, "referral_rewarded": False}, {"$set": {"referral_rewarded": True}})
+    if claimed.modified_count != 1:
+        return
+    await db.users.update_one({"id": u["referred_by"]}, {"$inc": {"balance_tzs": REFERRAL_REWARD, "referral_earned": REFERRAL_REWARD}})
+    await audit(None, "referral.rewarded", "user", u["referred_by"])
+    await notify(u["referred_by"], "payments", "Referral reward", f"{u['username']} made their first top-up. TSH {REFERRAL_REWARD:,} was added to your wallet.")
 
 
 async def fail_deposit(deposit: dict, status: str = "Failed"):
@@ -592,6 +609,8 @@ class RegisterIn(BaseModel):
     email: str
     password: str
     password_confirmation: str
+    referral_code: Optional[str] = None
+    language: Optional[str] = None
 
 
 class LoginIn(BaseModel):
@@ -686,12 +705,22 @@ async def register(body: RegisterIn, request: Request):
         raise HTTPException(400, "Passwords do not match")
     if await db.users.find_one({"$or": [{"email": email}, {"username_lower": username.lower()}]}):
         raise HTTPException(409, "That username or email is already registered")
+    referrer = None
+    if body.referral_code and body.referral_code.strip():
+        referrer = await db.users.find_one({"referral_code": body.referral_code.strip().upper()}, {"_id": 0, "id": 1})
+        if not referrer:
+            raise HTTPException(400, "That referral code is not valid")
     uid = await next_id("users")
     user = {"id": uid, "username": username, "username_lower": username.lower(), "email": email,
+            "referral_code": secrets.token_hex(3).upper(), "referred_by": referrer["id"] if referrer else None,
+            "referral_rewarded": False,
             "password_hash": hash_pw(body.password), "balance_tzs": 0.0, "role": "user", "status": "active",
-            "language": "en", "timezone": 10800, "email_verified": False, "token_version": 0,
+            "language": body.language if body.language in LANGUAGES else "en", "timezone": 10800, "email_verified": False, "token_version": 0,
             "notification_prefs": default_prefs(), "created_at": now_iso()}
     await db.users.insert_one(dict(user))
+    if user["email"] == ADMIN_EMAIL:
+        await db.users.update_one({"id": uid}, {"$set": {"role": "admin"}})
+        user["role"] = "admin"
     await notify(uid, "account", f"Welcome to {BRAND}", "Verify your email, add funds and place your first order.")
     email_sent = True
     try:
@@ -1090,6 +1119,97 @@ async def create_deposit(body: DepositIn, request: Request, user=Depends(current
     return {"deposit": dep}
 
 
+async def require_admin(user=Depends(current_user)) -> dict:
+    if user.get("role") != "admin":
+        raise HTTPException(403, "Admin access required")
+    return user
+
+
+@api.get("/referrals")
+async def referrals(user=Depends(current_user)):
+    code = user.get("referral_code")
+    if not code:
+        code = secrets.token_hex(3).upper()
+        await db.users.update_one({"id": user["id"]}, {"$set": {"referral_code": code}})
+    invited = await db.users.count_documents({"referred_by": user["id"]})
+    rewarded = await db.users.count_documents({"referred_by": user["id"], "referral_rewarded": True})
+    return {"code": code, "invited": invited, "rewarded": rewarded, "earned_tzs": float(user.get("referral_earned", 0)),
+            "reward_tzs": REFERRAL_REWARD}
+
+
+@api.get("/admin/overview")
+async def admin_overview(admin=Depends(require_admin)):
+    since = (datetime.now(timezone.utc) - timedelta(days=6)).date()
+    days = [(since + timedelta(days=i)).isoformat() for i in range(7)]
+    sales = {d: 0.0 for d in days}
+    deps = {d: 0.0 for d in days}
+    async for o in db.orders.find({"created_at": {"$gte": days[0]}}, {"_id": 0, "created_at": 1, "charge_tzs": 1, "refund_tzs": 1}):
+        d = o["created_at"][:10]
+        if d in sales:
+            sales[d] += float(o["charge_tzs"]) - float(o.get("refund_tzs") or 0)
+    async for x in db.deposits.find({"status": "Approved", "created_at": {"$gte": days[0]}}, {"_id": 0, "created_at": 1, "amount_tzs": 1}):
+        d = x["created_at"][:10]
+        if d in deps:
+            deps[d] += float(x["amount_tzs"])
+    today = days[-1]
+    return {"today_sales": sales[today], "today_deposits": deps[today],
+            "today_orders": await db.orders.count_documents({"created_at": {"$gte": today}}),
+            "users": await db.users.count_documents({}),
+            "pending_deposits": await db.deposits.count_documents({"status": "Pending"}),
+            "open_tickets": await db.tickets.count_documents({"status": "Pending"}),
+            "daily": [{"date": d, "sales": sales[d], "deposits": deps[d]} for d in days]}
+
+
+@api.get("/admin/deposits")
+async def admin_deposits(status: str = "Pending", admin=Depends(require_admin)):
+    rows = await db.deposits.find({"status": status}, {"_id": 0}).sort("id", -1).limit(100).to_list(100)
+    for r in rows:
+        u = await db.users.find_one({"id": r["user_id"]}, {"_id": 0, "username": 1, "email": 1})
+        r["username"] = (u or {}).get("username")
+    return {"deposits": rows}
+
+
+@api.post("/admin/deposits/{dep_id}/approve")
+async def admin_approve(dep_id: int, admin=Depends(require_admin)):
+    dep = await db.deposits.find_one({"id": dep_id}, {"_id": 0})
+    if not dep:
+        raise HTTPException(404, "Deposit not found")
+    if dep["status"] != "Pending":
+        raise HTTPException(409, f"Deposit is already {dep['status'].lower()}")
+    res = await settle_deposit(dep, None, f"admin:{admin['id']}")
+    if not res.get("ok") or res.get("duplicate"):
+        raise HTTPException(409, "Deposit was already processed")
+    await audit(admin["id"], "deposit.approved", "deposit", dep_id)
+    return {"success": True}
+
+
+@api.post("/admin/deposits/{dep_id}/reject")
+async def admin_reject(dep_id: int, admin=Depends(require_admin)):
+    upd = await db.deposits.update_one({"id": dep_id, "status": "Pending"}, {"$set": {"status": "Rejected", "updated_at": now_iso()}})
+    if upd.modified_count != 1:
+        raise HTTPException(409, "Deposit was already processed or not found")
+    await audit(admin["id"], "deposit.rejected", "deposit", dep_id)
+    return {"success": True}
+
+
+@api.get("/admin/tickets")
+async def admin_tickets(status: Optional[str] = None, admin=Depends(require_admin)):
+    q = {"status": status} if status else {}
+    rows = await db.tickets.find(q, {"_id": 0}).sort("updated_at", -1).limit(100).to_list(100)
+    for r in rows:
+        u = await db.users.find_one({"id": r["user_id"]}, {"_id": 0, "username": 1})
+        r["username"] = (u or {}).get("username")
+    return {"tickets": rows}
+
+
+@api.post("/admin/tickets/{tid}/close")
+async def admin_close_ticket(tid: int, admin=Depends(require_admin)):
+    upd = await db.tickets.update_one({"id": tid}, {"$set": {"status": "Closed", "updated_at": now_iso()}})
+    if upd.matched_count != 1:
+        raise HTTPException(404, "Ticket not found")
+    return {"success": True}
+
+
 @api.post("/webhooks/snippe")
 async def snippe_webhook(request: Request):
     raw = await request.body()
@@ -1344,6 +1464,7 @@ async def background_loop():
 
 @app.on_event("startup")
 async def startup():
+    await db.users.update_one({"email": ADMIN_EMAIL, "role": {"$ne": "admin"}}, {"$set": {"role": "admin"}})
     app.state.tasks = [asyncio.create_task(ensure_indexes()), asyncio.create_task(background_loop())]
 
 

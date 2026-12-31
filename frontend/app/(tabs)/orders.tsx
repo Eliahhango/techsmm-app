@@ -10,6 +10,7 @@ import { OrderCard } from "@/src/components/OrderCard";
 import { Chip, EmptyState, ErrorState, IconButton, SkeletonList, Txt } from "@/src/components/ui";
 import { Order, ORDER_STATUSES } from "@/src/format";
 import { usesNativeTabs } from "@/src/navigation";
+import { useT } from "@/src/i18n";
 import { useToast } from "@/src/toast";
 import { fonts, radius, spacing, useTheme } from "@/src/theme";
 
@@ -18,6 +19,7 @@ export default function Orders() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const toast = useToast();
+  const t = useT();
   const [status, setStatus] = useState<string>("All");
   const [query, setQuery] = useState("");
   const [syncing, setSyncing] = useState(false);
@@ -60,7 +62,7 @@ export default function Orders() {
           </View>
           <View style={{ height: 48, borderRadius: radius.pill, backgroundColor: colors.surfaceTertiary, flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.lg, gap: spacing.sm }}>
             <Feather name="search" size={18} color={colors.muted} />
-            <TextInput testID="orders-search-input" value={query} onChangeText={setQuery} placeholder="Search by order ID, service or link" placeholderTextColor={colors.muted} style={{ flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.onSurface }} autoCapitalize="none" />
+            <TextInput testID="orders-search-input" value={query} onChangeText={setQuery} placeholder={t("Search by order ID, service or link")} placeholderTextColor={colors.muted} style={{ flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.onSurface }} autoCapitalize="none" />
             {query ? <Feather name="x" size={18} color={colors.muted} onPress={() => setQuery("")} /> : null}
           </View>
         </View>

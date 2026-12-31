@@ -18,6 +18,8 @@ Build a complete premium mobile app for TechSMM (https://techsmm.vercel.app/, re
 - Fixed: deep-link reload sign-out bug; overlapping API-key sheets.
 
 ## Backlog
-- P0: Add TECHSMM_API_KEY + SNIPPE keys; register Snippe webhook URL `<deployed>/api/webhooks/snippe`
+- P0: TECHSMM_API_KEY added 2026-12-31 — live catalogue (5,553 services) working. Still need SNIPPE_API_KEY + SNIPPE_WEBHOOK_SECRET; register Snippe webhook URL `<deployed>/api/webhooks/snippe`. Provider account balance is low (~$0.15) — top up the provider panel so orders can be fulfilled.
+- Done 2026-12-31 (iteration 2): Swahili (auto-translating Txt/Field via src/i18n.tsx), Owner admin (/admin, demo@techsmm.app via ADMIN_EMAIL default), referrals (TSH 1,000 to inviter on friend's first approved deposit). Fixed: language kept at sign-up, admin thread labels, non-admin /admin redirect.
+- Open from iteration 2: open-ticket count vs list mismatch, 44px onboarding taps, a few English strings in Swahili mode, referral code uniqueness index, admin "today" uses UTC
 - P1: Rate limits trusting X-Forwarded-For / in-memory; `/api/v2` non-object JSON 500; 44px chip touch targets; Switch accessibility state; app UI translations for chosen language (+ Swahili); toast overlapping header
 - P2: Admin panel (approve deposits, reply tickets), mass order, 2FA, split server.py

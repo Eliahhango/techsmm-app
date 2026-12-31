@@ -75,6 +75,8 @@ export default function Profile() {
         </Group>
 
         <Group title="Business">
+          {user?.role === "admin" ? <ListRow icon="bar-chart-2" label="Owner admin" onPress={() => router.push("/admin")} testID="profile-admin" /> : null}
+          <ListRow icon="gift" label="Invite friends" onPress={() => router.push("/referrals")} testID="profile-referrals" />
           <ListRow icon="code" label="Reseller & API" onPress={() => router.push("/reseller")} testID="profile-reseller" />
           <ListRow icon="credit-card" label="Add funds" onPress={() => router.push("/add-funds")} testID="profile-add-funds" last />
         </Group>

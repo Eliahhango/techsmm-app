@@ -8,6 +8,7 @@ import { PlatformIcon } from "@/src/components/PlatformIcon";
 import { Button, Card, Chip, EmptyState, ErrorState, SkeletonList, Txt } from "@/src/components/ui";
 import { num, PLATFORMS, PlatformKey, platformOf, Service, tzs } from "@/src/format";
 import { useServices } from "@/src/hooks";
+import { useT } from "@/src/i18n";
 import { usesNativeTabs } from "@/src/navigation";
 import { fonts, radius, spacing, useTheme } from "@/src/theme";
 
@@ -59,6 +60,7 @@ export default function Services() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ platform?: string }>();
+  const t = useT();
   const { data, isLoading, isError, error, refetch, isRefetching } = useServices();
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState<PlatformKey | "all">("all");
@@ -91,7 +93,7 @@ export default function Services() {
           <Txt variant="title">Services</Txt>
           <View style={{ height: 48, borderRadius: radius.pill, backgroundColor: colors.surfaceTertiary, flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.lg, gap: spacing.sm }}>
             <Feather name="search" size={18} color={colors.muted} />
-            <TextInput testID="services-search-input" value={query} onChangeText={setQuery} placeholder="Search followers, likes, views…" placeholderTextColor={colors.muted} style={{ flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.onSurface }} autoCapitalize="none" returnKeyType="search" />
+            <TextInput testID="services-search-input" value={query} onChangeText={setQuery} placeholder={t("Search followers, likes, views…")} placeholderTextColor={colors.muted} style={{ flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.onSurface }} autoCapitalize="none" returnKeyType="search" />
             {query ? <Feather name="x" size={18} color={colors.muted} onPress={() => setQuery("")} testID="services-search-clear" /> : null}
           </View>
         </View>

@@ -25,7 +25,7 @@ type AuthState = {
   user: User | null;
   sessionExpired: boolean;
   signIn: (identity: string, password: string) => Promise<void>;
-  signUp: (data: { username: string; email: string; password: string; password_confirmation: string }) => Promise<boolean>;
+  signUp: (data: { username: string; email: string; password: string; password_confirmation: string; referral_code?: string; language?: string }) => Promise<boolean>;
   signOut: () => Promise<void>;
   setUser: (u: User) => void;
   saveToken: (t: string) => Promise<void>;

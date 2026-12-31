@@ -7,9 +7,10 @@ import { api } from "@/src/api";
 import { useAuth } from "@/src/auth";
 import { ConfirmSheet, Group, ListRow, ScreenHeader, Sheet, Txt } from "@/src/components/ui";
 import { useToast } from "@/src/toast";
+import { useLang } from "@/src/i18n";
 import { spacing, useTheme } from "@/src/theme";
 
-const LANGS: Record<string, string> = { en: "English", ru: "Русский", tr: "Türkçe", bp: "Português (BR)", ko: "한국어", ar: "العربية", bn: "বাংলা" };
+const LANGS: Record<string, string> = { en: "English", sw: "Kiswahili", ru: "Русский", tr: "Türkçe", bp: "Português (BR)", ko: "한국어", ar: "العربية", bn: "বাংলা" };
 const PREFS = [
   { key: "orders", label: "Order updates" },
   { key: "payments", label: "Payments & refunds" },
@@ -24,6 +25,7 @@ export default function Settings() {
   const router = useRouter();
   const toast = useToast();
   const { user, setUser, signOut } = useAuth();
+  const { setLang } = useLang();
   const [langOpen, setLangOpen] = useState(false);
   const [logout, setLogout] = useState(false);
   const prefs = user?.notification_prefs ?? {};
@@ -88,6 +90,7 @@ export default function Settings() {
               testID={`language-option-${k}`}
               onPress={() => {
                 save({ language: k });
+                setLang(k === "sw" ? "sw" : "en");
                 setLangOpen(false);
               }}
               style={{ paddingVertical: 14, flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.divider }}
