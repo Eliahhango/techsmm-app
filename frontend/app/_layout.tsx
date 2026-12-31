@@ -1,26 +1,74 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { useFonts } from "expo-font";
+import { Stack, useRouter } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 import { LogBox, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { ErrorBoundary } from "@/src/components/error-boundary";
+import { ConfirmSheet } from "@/src/components/ui";
+import { AuthProvider, useAuth } from "@/src/auth";
 import { queryClient } from "@/src/query-client";
+import { ToastProvider } from "@/src/toast";
+import { useTheme } from "@/src/theme";
 
-// Disable logbox errors etc so that users can see the app
-// and agent works as expected.
-LogBox.ignoreAllLogs(true)
+LogBox.ignoreAllLogs(true);
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function SessionExpiredSheet() {
+  const { sessionExpired, dismissExpired } = useAuth();
+  const router = useRouter();
+  return (
+    <ConfirmSheet
+      testID="session-expired-sheet"
+      visible={sessionExpired}
+      onClose={() => {
+        dismissExpired();
+        router.replace("/sign-in");
+      }}
+      title="Session expired"
+      message="For your security you've been signed out. Sign in again to continue where you left off."
+      confirm="Sign in"
+      onConfirm={() => {
+        dismissExpired();
+        router.replace("/sign-in");
+      }}
+    />
+  );
+}
 
 export default function RootLayout() {
-  // One app level ErrorBoundary; a render crash shows a reload screen
-  // instead of a blank app. GestureHandlerRootView must wrap the whole tree
-  // or any gesture/swipe/drawer screen crashes in Expo Go.
+  const { colors } = useTheme();
+  const [loaded, error] = useFonts({
+    "Geist-Regular": require("../assets/fonts/Geist-Regular.ttf"),
+    "Geist-Medium": require("../assets/fonts/Geist-Medium.ttf"),
+    "Geist-SemiBold": require("../assets/fonts/Geist-SemiBold.ttf"),
+    "Geist-Bold": require("../assets/fonts/Geist-Bold.ttf"),
+  });
+  useEffect(() => {
+    if (loaded || error) SplashScreen.hideAsync().catch(() => {});
+  }, [loaded, error]);
+  if (!loaded && !error) return null;
+
   return (
     <GestureHandlerRootView style={styles.root}>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <KeyboardProvider>
-            <Stack screenOptions={{ headerShown: false }} />
+            <AuthProvider>
+              <ToastProvider>
+                <StatusBar style="dark" />
+                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface }, animation: "slide_from_right" }}>
+                  <Stack.Screen name="index" options={{ animation: "fade" }} />
+                  <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+                  <Stack.Screen name="order-success" options={{ gestureEnabled: false, animation: "fade_from_bottom" }} />
+                </Stack>
+                <SessionExpiredSheet />
+              </ToastProvider>
+            </AuthProvider>
           </KeyboardProvider>
         </QueryClientProvider>
       </ErrorBoundary>
@@ -28,8 +76,4 @@ export default function RootLayout() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
-});
+const styles = StyleSheet.create({ root: { flex: 1 } });

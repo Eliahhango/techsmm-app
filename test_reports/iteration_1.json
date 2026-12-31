@@ -1,0 +1,48 @@
+{
+  "summary": "Iteration 1. Backend: 21/21 pytest pass on the public URL. Covered register validation, duplicate 409, login by email or username, /me with Bearer token, 401 on a bad token, forgot (always 200, extra to/html/subject fields ignored), reset and verify with a wrong code (400), resend 429 within 60s, config and payment-methods (enabled false), services 503, deposit 400/503, webhook 401, dashboard/wallet/transactions/orders, order 404/400/503, tickets including the cross-user 404, notifications read-all, preferences, password change (token rotation, old token gets 401), email change needing the password, API key masked/full-once/revoke, /api/v2 balance with valid and invalid keys, and child panels. Managed email: every send returned 202 from the email service, and verification_sent=true. Frontend (390x844): onboarding, sign-in error banner, demo login and home (wallet card, stats, verify and catalogue banners), all 5 tabs, services 'Not connected yet' state, orders chips (horizontal row) and empty state, wallet filter chips, profile rows, notifications, ticket create + thread + reply, API key generate (sheet shows the 64-char key, masked afterwards), settings toggle and language sheet (saved to the backend), add funds (disabled banner, pay button aria-disabled), change password (wrong-current error, then success with the session kept), logout sheet, sign-up -> verify-email -> 'Do this later' -> home, forgot -> reset with an invalid code shows an error. One significant bug: reloading the browser or opening a deep link on a protected screen other than tabs (e.g. /reseller) shows the 'Session expired' sheet and clears the session. No deprecated Expo packages and no SafeAreaView issues detected.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "rate_limit/client_ip (server.py:117-130)", "issue": "Rate limiting keys on the first X-Forwarded-For value, which the client controls. Anyone can bypass the login, register, reset and v2 limits by sending a random XFF header. The buckets are also in-memory: they reset on every restart or --reload (the backend reloads whenever tests/ files change) and are not shared across workers."},
+      {"endpoint": "Email routes (register, resend-verification, forgot-password, account/email)", "issue": "Responses never include an email_id. The managed-email playbook expects a non-empty email_id. send_email returns the id, but issue_code throws it away."},
+      {"endpoint": "POST /api/v2", "issue": "dict(await request.json()) raises a 500 if the JSON body is not an object (e.g. a list or a string). Validate the type and return {error}."},
+      {"endpoint": "PUT /api/account/preferences", "issue": "LANGUAGES = en, ru, tr, bp, ko, ar, bn. There is no Swahili ('sw') for a Tanzania/TZS-focused app. This is a product suggestion, not a defect."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Auth restore on web reload / deep link to protected stack screens", "issue": "Reloading on /reseller (and likely any non-index protected route: /settings, /support/[id], /order/[id], /add-funds...) fires queries before AuthProvider restores the token. /reseller/overview and /child-panels return 401. By the time the 401 response arrives, setAuthToken(saved) has already run, so api.ts calls unauthorizedHandler. That clears the session and shows the 'Session expired' sheet even though /me returned 200. Reproduced twice. A reload on '/' (home) works.", "testID": "session-expired-sheet", "priority": "HIGH"},
+      {"component": "Reseller API key sheets", "issue": "After the user confirms 'Generate', the new-key-sheet opens while api-key-confirm-sheet is still fading out. Both modals render on top of each other: the 'Regenerate API key?' title and the 'Not now' text show through the new-key sheet. Open the new-key sheet after the confirm sheet has closed, or reuse one Sheet.", "testID": "new-key-sheet", "priority": "MEDIUM"},
+      {"component": "Ticket thread header under toast", "issue": "The 'Ticket sent' toast at the top covers the thread header (back button and status) for as long as it is shown.", "testID": "ticket-thread-screen", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Orders / Wallet / Services filter chips", "issues": ["Chip height is 36px, below the 44px minimum touch target."]},
+      {"screen": "Settings", "issues": ["Choosing a language (e.g. Русский) saves to the backend, but the UI stays in English. Either localise the UI or label the setting as panel/email language.", "The notification preference toggles have no accessibilityRole='switch' or aria-checked, so screen readers and tests cannot read their state."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_techsmm_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "HIGH: Fix the session wipe on reload/deep link. In api.ts, capture the token used for the request (const sent = authToken) and call unauthorizedHandler only if sent was non-null. Also gate protected screens on the auth `ready` state: add a guard layout, or pass enabled: ready && !!token to useQuery calls.",
+    "MEDIUM: Reseller: close the ConfirmSheet first, then open new-key-sheet after a short delay (or in onDismiss), so the two modals do not overlap.",
+    "Use a trusted client IP for rate limiting: take the right-most proxy-appended XFF entry or request.client.host. Persisted or shared buckets would be better.",
+    "Return email_id (or at least a boolean) from the email routes. issue_code should return the id from send_email.",
+    "Guard /api/v2 against non-object JSON bodies (avoid the 500).",
+    "Raise chip touch targets to 44px. Add accessibilityRole='switch' and accessibilityState={{checked}} to the settings toggles. Move the toast below the header or offset it.",
+    "Optional: add Swahili, and localise the UI or clarify what the language setting does."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1356 lines (over the 700-line guideline). Split it into routers: auth, account, orders, payments, tickets, reseller.",
+    "No deprecated packages (expo-av, expo-barcode-scanner, expo-background-fetch) and no react-native SafeAreaView imports found.",
+    "The email template is safe: no href/src, no form/input, the footer names TechSMM, and input is escaped. Email routes ignore extra to/html/subject fields because the Pydantic models drop them.",
+    "Snippe webhook: with no secret configured, verify returns False -> 401 (fail-closed, good)."
+  ],
+  "updated_files": ["/app/backend/tests/test_techsmm_api.py (new)"],
+  "success_rate": {"backend": "100% (21/21)", "frontend": "~92% (all requested flows work; the reload/deep-link session wipe and the sheet overlap are bugs)"},
+  "seed_data_creation": "Created TEST_ users via /register (TEST_a_*, TEST_b_* from pytest; TEST_fe5af5f5, now with password Newpass456, language ru, an API key and a ticket; TEST_fr*), a child panel TEST_cp545cd, and TEST_ tickets. There are no delete endpoints, so they remain. The demo account was not modified apart from a login (one 503 deposit attempt, which created no record).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login is rate limited to 10 per 15 min per IP and register to 5 per hour (in-memory; a backend reload resets them). Use in-app navigation instead of page.goto for protected screens until the reload bug is fixed. ConfirmSheet buttons are `${testID}-confirm` / `${testID}-cancel`. Tab buttons are tab-home|services|orders|wallet|profile. Run pytest with -n 0.",
+  "rca_of_issue": "Session wipe on reload: in app/_layout.tsx the protected stack screens (e.g. reseller/index.tsx) mount immediately on a web reload and run react-query fetches while api.ts authToken is still null, because AuthProvider reads the token asynchronously from storage. Those requests go out without a Bearer header and get 401. Meanwhile AuthProvider calls setAuthToken(saved). When the 401 responses come back, api.ts:54 checks `authToken && unauthorizedHandler` against the now-set global token, so it fires the handler: clear() + sessionExpired=true. Reproduce: sign in, Profile -> Reseller & API, reload the browser, and the 'Session expired' sheet appears. Fix: compare against the token that was actually sent with the request, and do not render or fetch protected screens until ready."
+}

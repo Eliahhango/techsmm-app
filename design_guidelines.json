@@ -1,0 +1,225 @@
+{
+  "app_name": "TechSMM",
+  "personality": "1 iOS-Native Clean",
+  "personality_one_liner": "A premium, minimalistic, and clean finance-like marketplace emphasizing generous white space, soft rounded corners, and subtle depth, letting content and data be the hero.",
+  "color": {
+    "surface": "#FFFFFF",
+    "onSurface": "#0C0D0E",
+    "surfaceSecondary": "#F8F9FA",
+    "onSurfaceSecondary": "#0C0D0E",
+    "surfaceTertiary": "#f1f2f6",
+    "onSurfaceTertiary": "#0C0D0E",
+    "surfaceInverse": "#0C0D0E",
+    "onSurfaceInverse": "#FFFFFF",
+    "brand": "#d5f74c",
+    "onBrand": "#0C0D0E",
+    "brandPrimary": "#d5f74c",
+    "onBrandPrimary": "#0C0D0E",
+    "brandSecondary": "#b6d83f",
+    "onBrandSecondary": "#0C0D0E",
+    "brandTertiary": "#edfbc8",
+    "onBrandTertiary": "#0C0D0E",
+    "success": "#01b713",
+    "onSuccess": "#FFFFFF",
+    "warning": "#FFB400",
+    "onWarning": "#FFFFFF",
+    "error": "#dc3545",
+    "onError": "#FFFFFF",
+    "info": "#4a629c",
+    "onInfo": "#FFFFFF",
+    "statusPending": "#FFB400",
+    "onStatusPending": "#FFFFFF",
+    "statusInProgress": "#ff5c00",
+    "onStatusInProgress": "#FFFFFF",
+    "statusCompleted": "#01b713",
+    "onStatusCompleted": "#FFFFFF",
+    "statusPartial": "#4a629c",
+    "onStatusPartial": "#FFFFFF",
+    "statusCanceled": "#dc3545",
+    "onStatusCanceled": "#FFFFFF",
+    "statusProcessing": "#ac4006",
+    "onStatusProcessing": "#FFFFFF",
+    "border": "#E5E7EB",
+    "borderStrong": "#D1D5DB",
+    "divider": "#F3F4F6",
+    "muted": "#6B7280"
+  },
+  "typography": {
+    "displayFontFamily": "Geist",
+    "textFontFamily": "Geist",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Use generous padding around content. Clear grouping. Use lg/xl for section spacing.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": 1,
+  "navigation": "bottom_tabs",
+  "icon_set": "Feather",
+  "glassmorphism": {
+    "enabled": false,
+    "do's": ["Avoid unnecessary glassmorphism entirely per user request"],
+    "dont's": ["Do not use blur/glass effects; rely on solid surfaceSecondary and subtle shadow tier 1"]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Splash & Onboarding",
+      "purpose": "Introduce TechSMM with a clean, premium brand feel.",
+      "states": {
+        "loading": "Centered brand-colored spinner.",
+        "empty": "N/A",
+        "error": "N/A"
+      },
+      "layout": "Full screen with abstract lime green background or clean white with lime accents. Pill-shaped 'Get Started' button at the bottom (sticky)."
+    },
+    {
+      "name": "Auth",
+      "purpose": "Sign in, create account, reset password flows.",
+      "states": {
+        "loading": "Spinner within the pill-shaped CTA.",
+        "empty": "N/A",
+        "error": "Inline red text below the respective input field."
+      },
+      "layout": "Single column form, large headings (xl/2xl), inputs with soft rounded corners (md), subtle borderStrong on focus. Primary action pill-button sticky at bottom."
+    },
+    {
+      "name": "Home",
+      "purpose": "Dashboard showing wallet balance, quick actions, stats, and platform shortcuts.",
+      "states": {
+        "loading": "Skeleton cards for the balance and stat rows.",
+        "empty": "No recent orders: minimal icon + short text + 'Explore Services' CTA.",
+        "error": "Full screen error with 'Retry' button."
+      },
+      "layout": "Generous top padding. Row 1: Greeting + Avatar + Bell. Row 2: Large Wallet Balance card (lime gradient backdrop) with 'Add Funds' inline CTA. Row 3: Total/active stats in a 2-col grid. Row 4: Platform shortcuts (horizontal scroll). Row 5: Recent orders list."
+    },
+    {
+      "name": "Services",
+      "purpose": "Browse and search SMM services by platform.",
+      "states": {
+        "loading": "List of skeleton rows.",
+        "empty": "Magnifying glass icon + 'No services found' + 'Clear search' button.",
+        "error": "Error loading services + 'Retry' button."
+      },
+      "layout": "Sticky header with search bar (surfaceTertiary bg). Scrollable list of services. Each row has the platform logo, service name, price per 1k, and an arrow chevron. Use generous md/lg padding for touch targets."
+    },
+    {
+      "name": "Service Detail & New Order",
+      "purpose": "Configure and place an order for a specific service.",
+      "states": {
+        "loading": "Spinner on load, skeleton for service info.",
+        "empty": "N/A",
+        "error": "Validation errors on link or quantity inputs."
+      },
+      "layout": "Service info card at top. Form fields below: Link, Quantity. Dynamic price calculation displayed in large Geist font. Sticky 'Place Order' pill button anchored to the bottom."
+    },
+    {
+      "name": "Orders",
+      "purpose": "Track placed orders with statuses.",
+      "states": {
+        "loading": "Skeleton order cards.",
+        "empty": "Clipboard icon + 'No orders yet' + 'New Order' CTA.",
+        "error": "Error loading orders + 'Retry' button."
+      },
+      "layout": "Top horizontally scrollable chip row for statuses (All, Pending, In Progress, etc.). Vertical list of order cards. Each card displays order ID, platform logo, service name, status badge, count/remains, and action buttons (Refill/Cancel)."
+    },
+    {
+      "name": "Wallet",
+      "purpose": "Manage balance, add funds, view transactions.",
+      "states": {
+        "loading": "Skeleton balance and transaction rows.",
+        "empty": "No transactions: Receipt icon + 'No transactions yet'.",
+        "error": "Failed to load wallet data + 'Retry' button."
+      },
+      "layout": "Top: Wallet balance summary card. Middle: 'Add Funds' section with options for M-Pesa, Airtel, Mixx by Yas, Halotel. Bottom: Transaction history list with clear amount typography (green for deposits, near-black for deductions)."
+    },
+    {
+      "name": "Profile & Settings",
+      "purpose": "User account management, support tickets, API configuration.",
+      "states": {
+        "loading": "Skeleton list rows.",
+        "empty": "N/A",
+        "error": "Error loading profile + 'Retry' button."
+      },
+      "layout": "List-based navigation. Grouped sections (Account, Support, Reseller/API, Settings) separated by lg margin. Right chevrons on actionable rows. 'Log out' button distinctly styled at the bottom."
+    }
+  ],
+  "images": {
+    "hero_background": {
+      "url": "https://images.unsplash.com/photo-1795547465937-572134a2381a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTN8MHwxfHNlYXJjaHwxfHxtaW5pbWFsaXN0aWMlMjBhYnN0cmFjdCUyMGxpbWUlMjBncmVlbiUyMGJsYWNrJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3OTg3NTQ5NzF8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Minimalistic abstract lime green and black gradient background"
+    },
+    "instagram_logo": {
+      "url": "https://images.unsplash.com/photo-1611262588024-d12430b98920?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwxfHxpbnN0YWdyYW0lMjBsb2dvJTIwcG5nfGVufDB8fHx8MTc5ODc1NDk3MHww&ixlib=rb-4.1.0&q=85",
+      "alt": "Instagram logo icon"
+    },
+    "tiktok_logo": {
+      "url": "https://images.unsplash.com/photo-1678329887268-586b9464e207?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTB8MHwxfHNlYXJjaHwxfHx0aWt0b2slMjBsb2dvJTIwdHJhbnNwYXJlbnQlMjBwbmd8ZW58MHx8fHwxNzk4NzU0OTcwfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "TikTok logo icon"
+    },
+    "youtube_logo": {
+      "url": "https://images.unsplash.com/photo-1611162616475-46b635cb6868?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTF8MHwxfHNlYXJjaHwxfHx5b3V0dWJlJTIwbG9nbyUyMHBuZ3xlbnwwfHx8fDE3OTg3NTQ5NzF8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "YouTube logo icon"
+    },
+    "facebook_logo": {
+      "url": "https://images.unsplash.com/photo-1662070479020-73f77887c87c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHwxfHxmYWNlYm9vayUyMGxvZ28lMjBwbmd8ZW58MHx8fHwxNzk4NzU0OTc5fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Facebook logo icon"
+    },
+    "telegram_logo": {
+      "url": "https://images.unsplash.com/photo-1637592156979-95f44c286423?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHwxfHx0ZWxlZ3JhbSUyMGxvZ28lMjBtb25leSUyMGxvZ28lMjBwbmd8ZW58MHx8fHwxNzk4NzU0OTc5fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Telegram logo icon"
+    },
+    "spotify_logo": {
+      "url": "https://images.unsplash.com/photo-1643208589889-4f02359645c7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwxfHxzcG90aWZ5JTIwbG9nbyUyMHBuZ3xlbnwwfHx8fDE3OTg3NTQ5Nzl8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Spotify logo icon"
+    }
+  },
+  "haptics": {
+    "button_press": "light",
+    "tab_change": "light",
+    "order_placed": "success",
+    "status_chip_select": "light",
+    "pull_to_refresh": "medium",
+    "error_state": "error"
+  },
+  "instructions_to_main_agent": [
+    "Load Geist font natively using expo-font. Do not use @expo-google-fonts.",
+    "Place all theme tokens directly into /app/frontend/src/theme.ts with the exact keys provided.",
+    "Use only Plus Jakarta Sans or Geist to guarantee consistent numerical typography for prices and balances.",
+    "Implement 'iOS-Native Clean' personality: avoid heavy shadows; use Tier 1 shadow token. Maximize generous white space (lg/xl spacing) and use soft rounded corners (16-20px/lg radius) on all cards and inputs.",
+    "Ensure bottom navigation consists of precisely 5 tabs (Home, Services, Orders, Wallet, Profile) utilizing the 'Feather' icon set. Maintain clear distinction between selected and unselected states.",
+    "Use exact status badge colors provided: Pending #FFB400, In progress #ff5c00, Completed #01b713, Partial #4a629c, Canceled #dc3545, Processing #ac4006.",
+    "For 'branded entities' (payment methods like M-Pesa, Airtel) where real PNGs failed to fetch properly, implement the initials avatar fallback inside a tinted circle.",
+    "Strictly avoid unnecessary glassmorphism and excessive gradients to maintain the clean, minimalistic premium look as explicitly requested.",
+    "Primary buttons should use 'pill' radius styling (border-radius: 999). Keep CTA buttons anchored (sticky) at the bottom of scrollable views."
+  ]
+}

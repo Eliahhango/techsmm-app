@@ -1,0 +1,87 @@
+import Feather from "@react-native-vector-icons/feather";
+import { Image } from "expo-image";
+import { useRouter } from "expo-router";
+import { useRef, useState } from "react";
+import { FlatList, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Button, Txt } from "@/src/components/ui";
+import { storage } from "@/src/utils/storage";
+import { radius, spacing, useTheme } from "@/src/theme";
+
+const SLIDES = [
+  { icon: "grid", title: "Every platform,\none panel", body: "Browse promotion services for Instagram, TikTok, YouTube, Telegram, Spotify and more — priced in TSH." },
+  { icon: "activity", title: "Order in seconds,\ntrack every step", body: "Paste a link, choose a quantity and follow your order from pending to completed with live status." },
+  { icon: "smartphone", title: "Top up with\nmobile money", body: "Add funds with M-Pesa, Airtel Money, Mixx by Yas or Halotel. Unused amounts on partial or cancelled orders return to your wallet." },
+];
+
+export default function Onboarding() {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const router = useRouter();
+  const [index, setIndex] = useState(0);
+  const list = useRef<FlatList>(null);
+
+  const finish = async (path: "/sign-up" | "/sign-in") => {
+    await storage.setItem("onboarding_seen", true);
+    router.replace(path);
+  };
+
+  return (
+    <View testID="onboarding-screen" style={{ flex: 1, backgroundColor: colors.surface, paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.lg }}>
+      <View style={{ paddingHorizontal: spacing.xl, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+        <View style={{ backgroundColor: colors.surfaceInverse, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }}>
+          <Image source={require("../assets/images/techsmm-logo.png")} style={{ width: 110, height: 23 }} contentFit="contain" />
+        </View>
+        <Txt variant="label" muted onPress={() => finish("/sign-in")} testID="onboarding-skip-button">
+          Skip
+        </Txt>
+      </View>
+      <FlatList
+        ref={list}
+        data={SLIDES}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        keyExtractor={(s) => s.title}
+        onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
+        renderItem={({ item }) => (
+          <View style={{ width, paddingHorizontal: spacing.xl, paddingTop: spacing["2xl"], justifyContent: "center", gap: spacing.xl }}>
+            <View style={{ width: 88, height: 88, borderRadius: 28, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" }}>
+              <Feather name={item.icon as any} size={38} color={colors.onBrand} />
+            </View>
+            <Txt variant="display" style={{ fontSize: 38, lineHeight: 44 }}>
+              {item.title}
+            </Txt>
+            <Txt muted style={{ fontSize: 16, lineHeight: 24 }}>
+              {item.body}
+            </Txt>
+          </View>
+        )}
+      />
+      <View style={{ paddingHorizontal: spacing.xl, gap: spacing.lg }}>
+        <View style={{ flexDirection: "row", gap: 6 }}>
+          {SLIDES.map((_, i) => (
+            <View key={i} style={{ height: 6, width: i === index ? 24 : 6, borderRadius: 3, backgroundColor: i === index ? colors.onSurface : colors.border }} />
+          ))}
+        </View>
+        <Txt variant="caption" muted>
+          Results depend on each platform and are not a guarantee of authentic audience growth. Use services in line with each platform&apos;s rules.
+        </Txt>
+        <Button
+          title={index < SLIDES.length - 1 ? "Continue" : "Get started"}
+          testID="onboarding-get-started-button"
+          variant="dark"
+          onPress={() => {
+            if (index < SLIDES.length - 1) {
+              list.current?.scrollToIndex({ index: index + 1 });
+              setIndex(index + 1);
+            } else finish("/sign-up");
+          }}
+        />
+        <Button title="I already have an account" variant="secondary" testID="onboarding-sign-in-button" onPress={() => finish("/sign-in")} />
+      </View>
+    </View>
+  );
+}
