@@ -2,15 +2,15 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Redirect, useRouter } from "expo-router";
 import { useAuth } from "@/src/auth";
 import { useState } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/src/api";
-import { Button, Card, Chip, EmptyState, ErrorState, ScreenHeader, Skeleton, StatusBadge, Txt } from "@/src/components/ui";
+import { Button, Card, Chip, ConfirmSheet, EmptyState, ErrorState, ScreenHeader, Skeleton, StatusBadge, Txt } from "@/src/components/ui";
 import { dateTime, shortDate, tzs } from "@/src/format";
 import { useToast } from "@/src/toast";
 import { useT } from "@/src/i18n";
-import { spacing, useTheme } from "@/src/theme";
+import { fonts, spacing, useTheme } from "@/src/theme";
 
 type Overview = { today_sales: number; today_deposits: number; today_orders: number; users: number; pending_deposits: number; open_tickets: number; daily: { date: string; sales: number; deposits: number }[] };
 type Dep = { id: number; amount_tzs: number; status: string; username: string; phone: string; provider_reference: string | null; created_at: string };
@@ -24,6 +24,8 @@ export default function Admin() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<"deposits" | "tickets">("deposits");
   const [busy, setBusy] = useState<string | null>(null);
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const [confirmDep, setConfirmDep] = useState<{ id: number; action: "approve" | "reject" } | null>(null);
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const tr = useT();
@@ -50,12 +52,22 @@ export default function Admin() {
     }
   };
 
+  const confirmDeposit = async () => {
+    if (!confirmDep) return;
+    const { id, action } = confirmDep;
+    await act(`${action === "approve" ? "a" : "r"}${id}`, `/admin/deposits/${id}/${action}`, action === "approve" ? "Deposit approved" : "Deposit rejected");
+    setConfirmDep(null);
+  };
+
   if (user && !isAdmin) return <Redirect href="/(tabs)" />;
   const o = ov.data;
-  const max = Math.max(1, ...(o?.daily ?? []).map((d) => d.sales));
+  const daily = o?.daily ?? [];
+  const max = Math.max(1, ...daily.map((d) => d.sales));
+  const selected = selectedDay === null ? Math.max(0, daily.length - 1) : selectedDay;
+  const selectedEntry = daily[selected];
 
   return (
-    <View testID="admin-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
+    <View testID="admin-screen" style={{ flex: 1, backgroundColor: colors.canvas }}>
       <ScreenHeader title="Owner admin" />
       {ov.isError ? (
         <ErrorState error={ov.error} onRetry={refresh} />
@@ -85,18 +97,28 @@ export default function Admin() {
 
           <Card style={{ gap: spacing.md }}>
             <Txt variant="h3">Last 7 days</Txt>
+            {selectedEntry ? (
+              <View style={{ gap: 2 }}>
+                <Txt variant="label" style={{ fontFamily: fonts.mono }}>
+                  {new Date(selectedEntry.date).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}
+                </Txt>
+                <Txt variant="caption" muted>
+                  {`Sales ${tzs(selectedEntry.sales)} · Deposits ${tzs(selectedEntry.deposits)}`}
+                </Txt>
+              </View>
+            ) : null}
             <View style={{ flexDirection: "row", alignItems: "flex-end", height: 120, gap: spacing.sm }} testID="admin-sales-chart">
-              {(o?.daily ?? []).map((d) => (
-                <View key={d.date} style={{ flex: 1, alignItems: "center", gap: 6 }}>
-                  <View style={{ width: "100%", height: Math.max(4, (d.sales / max) * 96), borderRadius: 6, backgroundColor: d.sales ? colors.brandSecondary : colors.surfaceTertiary }} />
-                  <Txt variant="caption" muted style={{ fontSize: 10 }}>
+              {daily.map((d, i) => (
+                <Pressable key={d.date} onPress={() => setSelectedDay(i)} style={{ flex: 1, alignItems: "center", gap: 6 }}>
+                  <View style={{ width: "100%", height: Math.max(4, (d.sales / max) * 96), borderRadius: 6, backgroundColor: i === selected ? colors.surfaceInverse : d.sales ? colors.brandSecondary : colors.surfaceTertiary, borderWidth: i === selected ? 1 : 0, borderColor: colors.brand }} />
+                  <Txt variant="caption" muted style={{ fontSize: 10, color: i === selected ? colors.onSurface : colors.muted }}>
                     {new Date(d.date).toLocaleDateString("en-GB", { weekday: "short" })}
                   </Txt>
-                </View>
+                </Pressable>
               ))}
             </View>
             <Txt variant="caption" muted>
-              Net order sales (charges minus refunds) per day.
+              Net order sales (charges minus refunds) per day. Tap a bar for details.
             </Txt>
           </Card>
 
@@ -122,8 +144,8 @@ export default function Admin() {
                     Ref {d.provider_reference ?? "—"}
                   </Txt>
                   <View style={{ flexDirection: "row", gap: spacing.md }}>
-                    <Button title="Approve" small variant="primary" style={{ flex: 1 }} loading={busy === `a${d.id}`} onPress={() => act(`a${d.id}`, `/admin/deposits/${d.id}/approve`, "Deposit approved")} testID={`admin-approve-${d.id}`} />
-                    <Button title="Reject" small variant="danger" style={{ flex: 1 }} loading={busy === `r${d.id}`} onPress={() => act(`r${d.id}`, `/admin/deposits/${d.id}/reject`, "Deposit rejected")} testID={`admin-reject-${d.id}`} />
+                    <Button title="Approve" small variant="primary" style={{ flex: 1 }} loading={busy === `a${d.id}`} onPress={() => setConfirmDep({ id: d.id, action: "approve" })} testID={`admin-approve-${d.id}`} />
+                    <Button title="Reject" small variant="danger" style={{ flex: 1 }} loading={busy === `r${d.id}`} onPress={() => setConfirmDep({ id: d.id, action: "reject" })} testID={`admin-reject-${d.id}`} />
                   </View>
                 </Card>
               ))
@@ -155,6 +177,17 @@ export default function Admin() {
           )}
         </ScrollView>
       )}
+      <ConfirmSheet
+        testID="admin-deposit-confirm"
+        visible={!!confirmDep}
+        onClose={() => setConfirmDep(null)}
+        title={confirmDep?.action === "reject" ? "Reject deposit?" : "Approve deposit?"}
+        message={confirmDep?.action === "reject" ? "This deposit will be rejected." : "This deposit will be credited to the user's wallet."}
+        confirm={confirmDep?.action === "reject" ? "Reject" : "Approve"}
+        danger={confirmDep?.action === "reject"}
+        loading={busy !== null}
+        onConfirm={confirmDeposit}
+      />
     </View>
   );
 }
