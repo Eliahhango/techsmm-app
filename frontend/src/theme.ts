@@ -6,6 +6,7 @@ import { Appearance, StyleSheet, useColorScheme } from "react-native";
 export type ColorScheme = "light" | "dark";
 
 const light = {
+  canvas: "#F4F5F7",
   surface: "#FFFFFF",
   onSurface: "#0C0D0E",
   surfaceSecondary: "#F8F9FA",
@@ -13,7 +14,9 @@ const light = {
   surfaceTertiary: "#F1F2F6",
   onSurfaceTertiary: "#0C0D0E",
   surfaceInverse: "#0C0D0E",
+  surfaceInverseSubtle: "rgba(255,255,255,0.10)",
   onSurfaceInverse: "#FFFFFF",
+  borderInverse: "rgba(255,255,255,0.14)",
   muted: "#6B7280",
   mutedInverse: "#A1A5AB",
 
@@ -53,9 +56,23 @@ const light = {
   overlay: "rgba(12,13,14,0.45)",
   shadow: "#0C0D0E",
 
+  borderSubtle: "rgba(12,13,14,0.06)",
   border: "#E5E7EB",
   borderStrong: "#D1D5DB",
   divider: "#F3F4F6",
+
+  badgeSuccessBg: "#DCFCE7",
+  badgeSuccessFg: "#166534",
+  badgeWarningBg: "#FEF3C7",
+  badgeWarningFg: "#92400E",
+  badgeInfoBg: "#E0E7FF",
+  badgeInfoFg: "#3730A3",
+  badgeProgressBg: "#FFEDD5",
+  badgeProgressFg: "#9A3412",
+  badgeErrorBg: "#FEE2E2",
+  badgeErrorFg: "#991B1B",
+  badgeBrandBg: "#ECFCCB",
+  badgeBrandFg: "#365314",
 };
 
 export type ThemeColors = typeof light;
@@ -65,6 +82,7 @@ export const fonts = {
   medium: "Geist-Medium",
   semibold: "Geist-SemiBold",
   bold: "Geist-Bold",
+  mono: "SpaceMono-Regular",
 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, "2xl": 32, "3xl": 48 };

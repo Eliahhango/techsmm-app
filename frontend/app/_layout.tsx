@@ -58,6 +58,7 @@ export default function RootLayout() {
     "Geist-Medium": require("../assets/fonts/Geist-Medium.ttf"),
     "Geist-SemiBold": require("../assets/fonts/Geist-SemiBold.ttf"),
     "Geist-Bold": require("../assets/fonts/Geist-Bold.ttf"),
+    "SpaceMono-Regular": require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync().catch(() => {});
@@ -77,7 +78,7 @@ export default function RootLayout() {
                 <Stack
                   screenOptions={{
                     headerShown: false,
-                    contentStyle: { backgroundColor: colors.surface },
+                    contentStyle: { backgroundColor: colors.canvas },
                     animation: "fade",
                     animationDuration: PAGE_TRANSITION_MS,
                     gestureEnabled: true,
