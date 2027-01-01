@@ -61,7 +61,7 @@ export default function Reseller() {
   };
 
   return (
-    <View testID="reseller-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
+    <View testID="reseller-screen" style={{ flex: 1, backgroundColor: colors.canvas }}>
       <ScreenHeader title="Reseller & API" />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.xl, paddingBottom: insets.bottom + spacing.xl }} refreshControl={<RefreshControl refreshing={overview.isRefetching} onRefresh={() => { overview.refetch(); panels.refetch(); }} tintColor={colors.onSurface} />}>
         <View style={{ flexDirection: "row", gap: spacing.md }}>
@@ -88,12 +88,12 @@ export default function Reseller() {
               API key
             </Txt>
           </View>
-          <Txt variant="label" color={colors.mutedInverse} numeric testID="reseller-masked-key">
+          <Txt variant="label" color={colors.mutedInverse} numeric testID="reseller-masked-key" style={{ fontFamily: fonts.mono }}>
             {o?.has_api_key ? o.masked_key : "No API key yet. Generate one to connect your own panel or tools."}
           </Txt>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.md }}>
             <Button title={o?.has_api_key ? "Regenerate" : "Generate key"} small variant="primary" onPress={() => setConfirm("generate")} testID="reseller-generate-key-button" style={{ flexGrow: 1, flexBasis: 130 }} />
-            {o?.has_api_key ? <Button title="Revoke" small variant="secondary" onPress={() => setConfirm("revoke")} testID="reseller-revoke-key-button" style={{ flexGrow: 1, flexBasis: 100 }} /> : null}
+            {o?.has_api_key ? <Button title="Revoke" small variant="darkGlass" onPress={() => setConfirm("revoke")} testID="reseller-revoke-key-button" style={{ flexGrow: 1, flexBasis: 100 }} /> : null}
           </View>
           <Txt variant="caption" color={colors.mutedInverse}>
             Keys are shown once. Keep yours private — anyone with it can spend your balance.
@@ -103,19 +103,21 @@ export default function Reseller() {
         <View style={{ gap: spacing.md }}>
           <Txt variant="h2">API documentation</Txt>
           <Card style={{ paddingVertical: spacing.sm }}>
-            <InfoRow label="Endpoint" value={<Txt variant="label" style={{ textAlign: "right", textDecorationLine: "underline" }} onPress={() => copy(API_V2_URL, "Endpoint")} testID="reseller-endpoint">{API_V2_URL}</Txt>} />
+            <InfoRow label="Endpoint" value={<Txt variant="label" style={{ textAlign: "right", textDecorationLine: "underline", fontFamily: fonts.mono }} onPress={() => copy(API_V2_URL, "Endpoint")} testID="reseller-endpoint">{API_V2_URL}</Txt>} />
             <InfoRow label="Method" value="POST (form or JSON)" />
             <InfoRow label="Currency" value="TZS" last />
           </Card>
           {DOCS.map((d) => (
             <View key={d.action} style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: 4 }}>
-              <Txt variant="label" style={{ fontFamily: fonts.semibold }}>
+              <Card style={{ gap: spacing.xs }}>
+              <Txt variant="label" style={{ fontFamily: fonts.mono }}>
                 action={d.action}
               </Txt>
               <Txt variant="caption" muted>
                 {d.desc}
               </Txt>
-              <Txt variant="caption">Params: {d.params}</Txt>
+              <Txt variant="caption" style={{ fontFamily: fonts.mono }}>Params: {d.params}</Txt>
+            </Card>
             </View>
           ))}
         </View>
@@ -133,7 +135,7 @@ export default function Reseller() {
               <Card key={p.id} testID={`child-panel-${p.id}`} style={{ gap: spacing.sm }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                   <Txt variant="h3">{p.username}</Txt>
-                  <StatusBadge status={p.status === "active" ? "Completed" : "Canceled"} />
+                  <StatusBadge status={p.status === "active" ? "Active" : "Inactive"} />
                 </View>
                 <Txt variant="caption" muted>
                   {p.email}
@@ -167,7 +169,7 @@ export default function Reseller() {
         <Txt variant="h2">Your new API key</Txt>
         <Txt muted>Copy it now — for your security it won&apos;t be shown again.</Txt>
         <View style={{ backgroundColor: colors.surfaceTertiary, borderRadius: radius.card, padding: spacing.lg }}>
-          <Txt variant="label" selectable testID="new-key-value" style={{ fontFamily: fonts.medium }}>
+          <Txt variant="label" selectable testID="new-key-value" style={{ fontFamily: fonts.mono }}>
             {newKey}
           </Txt>
         </View>
