@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "TechSMM",
-    "slug": "frontend",
+    "slug": "techsmm",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -9,14 +9,14 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.emergent.techsmmapp.yus6op"
+      "bundleIdentifier": "com.techsmm.app"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#0C0D0E"
       },
-      "package": "com.emergent.techsmmapp.yus6op"
+      "package": "com.techsmm.app"
     },
     "web": {
       "bundler": "metro",
