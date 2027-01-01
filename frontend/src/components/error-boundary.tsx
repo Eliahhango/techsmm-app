@@ -6,7 +6,7 @@ import { reloadAppAsync } from "expo";
 import { Component, type ErrorInfo, type PropsWithChildren, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 
-import { makeStyles } from "@/src/theme";
+import { fonts, makeStyles, radius } from "@/src/theme";
 
 type ErrorBoundaryState = { error: Error | null };
 
@@ -90,24 +90,26 @@ const useStyles = makeStyles((colors) => ({
   },
   title: {
     color: colors.onSurface,
+    fontFamily: fonts.bold,
     fontSize: 22,
-    fontWeight: "700",
     textAlign: "center",
   },
   message: {
     color: colors.muted,
+    fontFamily: fonts.regular,
     fontSize: 15,
     textAlign: "center",
   },
   devMessage: {
     color: colors.error,
+    fontFamily: fonts.regular,
     fontSize: 13,
     textAlign: "center",
   },
   button: {
     marginTop: 8,
     backgroundColor: colors.brandPrimary,
-    borderRadius: 12,
+    borderRadius: radius.pill,
     paddingHorizontal: 24,
     paddingVertical: 14,
     minWidth: 180,
@@ -117,12 +119,13 @@ const useStyles = makeStyles((colors) => ({
   },
   buttonText: {
     color: colors.onBrandPrimary,
+    fontFamily: fonts.semibold,
     fontSize: 15,
-    fontWeight: "600",
     textAlign: "center",
   },
   detailsToggle: {
     color: colors.muted,
+    fontFamily: fonts.regular,
     fontSize: 13,
     textDecorationLine: "underline",
     paddingVertical: 8,
