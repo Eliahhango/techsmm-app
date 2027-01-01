@@ -362,7 +362,7 @@ export function ScreenHeader({ title, right, testID, onBack }: { title: string; 
   const router = useRouter();
   const { colors } = useTheme();
   return (
-    <View testID={testID} style={{ paddingTop: insets.top + spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.md, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+    <View testID={testID} style={{ paddingTop: insets.top + spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.md, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
       <IconButton icon="arrow-left" testID="header-back-button" onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/(tabs)")))} />
       <Txt variant="h3" style={{ flex: 1 }} numberOfLines={1}>
         {title}

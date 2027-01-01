@@ -118,7 +118,7 @@ export default function Home() {
                   ) : (
                     <Skeleton height={24} width={40} />
                   )}
-                  <Txt variant="caption" muted numberOfLines={1}>
+                  <Txt variant="caption" muted numberOfLines={2} style={{ textAlign: "center", fontSize: 11, lineHeight: 14 }}>
                     {s.label}
                   </Txt>
                 </View>
@@ -134,7 +134,7 @@ export default function Home() {
                 <SectionTitle title="Platforms" action="See all" onAction={() => router.push("/(tabs)/services")} testID="home-platforms-see-all" />
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.lg, paddingRight: spacing.lg }}>
                   {platforms.map((p) => (
-                    <Pressable key={p.key} testID={`home-platform-${p.key}`} onPress={() => router.push({ pathname: "/(tabs)/services", params: { platform: p.key } })} style={{ alignItems: "center", gap: spacing.sm, width: 64 }}>
+                    <Pressable key={p.key} testID={`home-platform-${p.key}`} onPress={() => router.push({ pathname: "/(tabs)/services", params: { platform: p.key } })} style={{ alignItems: "center", gap: spacing.sm, width: 72 }}>
                       <PlatformIcon platform={p.key} size={56} />
                       <Txt variant="caption" numberOfLines={1}>
                         {p.label}
@@ -152,7 +152,7 @@ export default function Home() {
                   <Card key={s.service} testID={`home-favourite-${s.service}`} onPress={() => router.push(`/service/${s.service}`)} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
                     <PlatformIcon platform={platformOf(`${s.category} ${s.name}`)} size={40} />
                     <View style={{ flex: 1, gap: 2 }}>
-                      <Txt variant="label" numberOfLines={1} style={{ fontFamily: fonts.semibold }}>
+                      <Txt variant="label" numberOfLines={2} style={{ fontFamily: fonts.semibold }}>
                         {s.name}
                       </Txt>
                       <Txt variant="caption" muted numeric>
@@ -172,7 +172,7 @@ export default function Home() {
                   <Card key={s.service} testID={`home-service-${s.service}`} onPress={() => router.push(`/service/${s.service}`)} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
                     <PlatformIcon platform={platformOf(`${s.category} ${s.name}`)} size={40} />
                     <View style={{ flex: 1, gap: 2 }}>
-                      <Txt variant="label" numberOfLines={1} style={{ fontFamily: fonts.semibold }}>
+                      <Txt variant="label" numberOfLines={2} style={{ fontFamily: fonts.semibold }}>
                         {s.name}
                       </Txt>
                       <Txt variant="caption" muted numeric>

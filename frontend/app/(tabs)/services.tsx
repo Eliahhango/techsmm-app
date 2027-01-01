@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FavoriteButton } from "@/src/components/FavoriteButton";
 import { PlatformIcon } from "@/src/components/PlatformIcon";
 import { Button, Card, Chip, EmptyState, ErrorState, SkeletonList, Txt } from "@/src/components/ui";
-import { num, PLATFORMS, PlatformKey, platformOf, Service, tzsRate } from "@/src/format";
+import { num, PLATFORMS, PlatformKey, platformOf, Service, serviceDescription, serviceIsNew, tzsRate } from "@/src/format";
 import { useServices } from "@/src/hooks";
 import { useT } from "@/src/i18n";
 import { usesNativeTabs } from "@/src/navigation";
@@ -17,7 +17,8 @@ function ServiceCard({ s }: { s: Service }) {
   const router = useRouter();
   const { colors } = useTheme();
   const platform = platformOf(`${s.category} ${s.name}`);
-  const tags = [s.refill && "Refill", s.cancel && "Cancel", s.type !== "Default" && s.type].filter(Boolean) as string[];
+  const isNew = serviceIsNew(s);
+  const tags = [isNew && "NEW", s.refill && "Refill", s.cancel && "Cancel", s.type !== "Default" && s.type].filter(Boolean) as string[];
   return (
     <Card testID={`service-card-${s.service}`} onPress={() => router.push(`/service/${s.service}`)} style={{ gap: spacing.md }}>
       <View style={{ flexDirection: "row", gap: spacing.md }}>
@@ -27,7 +28,7 @@ function ServiceCard({ s }: { s: Service }) {
             {s.name}
           </Txt>
           <Txt variant="caption" muted numberOfLines={2}>
-            {s.description || s.category}
+            {serviceDescription(s)}
           </Txt>
         </View>
         <FavoriteButton serviceId={s.service} />
@@ -35,8 +36,8 @@ function ServiceCard({ s }: { s: Service }) {
       {tags.length ? (
         <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
           {tags.map((t) => (
-            <View key={t} style={{ paddingHorizontal: 10, height: 24, borderRadius: radius.pill, backgroundColor: colors.brandTertiary, justifyContent: "center" }}>
-              <Txt variant="caption" style={{ fontFamily: fonts.medium }}>
+            <View key={t} style={{ paddingHorizontal: 10, height: 24, borderRadius: radius.pill, backgroundColor: t === "NEW" ? colors.brandTertiary : colors.surfaceTertiary, justifyContent: "center" }}>
+              <Txt variant="caption" muted={t !== "NEW"} style={{ fontFamily: fonts.medium }}>
                 {t}
               </Txt>
             </View>
@@ -44,12 +45,15 @@ function ServiceCard({ s }: { s: Service }) {
         </View>
       ) : null}
       <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: spacing.md }}>
-        <View style={{ gap: 2 }}>
+        <View style={{ gap: 2, flex: 1 }}>
           <Txt variant="h2" numeric testID={`service-price-${s.service}`}>
             {tzsRate(s.rate_tzs)}
           </Txt>
+          <Txt variant="caption" muted>
+            per 1,000
+          </Txt>
           <Txt variant="caption" muted numeric>
-            {`per 1,000 · min ${num(s.min)} · max ${num(s.max)}`}
+            {`Min ${num(s.min)} · Max ${num(s.max)}`}
           </Txt>
         </View>
         <Button title="Order" small variant="dark" testID={`service-order-button-${s.service}`} onPress={() => router.push(`/service/${s.service}`)} />

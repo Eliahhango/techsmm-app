@@ -156,6 +156,16 @@ export type Order = {
   refill_requested_at?: string;
 };
 
+// Some provider descriptions end with a raw "NEW" marker. Separate it so the UI can show a proper tag.
+export function serviceIsNew(s: { description?: string | null }) {
+  return /(^|\s)NEW\s*$/i.test(s.description || "");
+}
+
+export function serviceDescription(s: { description?: string | null; category?: string | null }) {
+  const text = (s.description || "").replace(/(^|\s)NEW\s*$/i, "").trim();
+  return text || s.category || "";
+}
+
 export function priceFor(rateTzs: number, quantity: number) {
   if (!quantity || quantity <= 0) return 0;
   return Math.max(1, Math.ceil((rateTzs * quantity) / 1000));

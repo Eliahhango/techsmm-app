@@ -44,7 +44,7 @@ export default function SignIn() {
           Forgot password?
         </Txt>
       </View>
-      <View style={{ flex: 1 }} />
+      <View style={{ height: spacing.xl }} />
       <View style={{ gap: spacing.lg }}>
         <Button title="Sign in" variant="dark" onPress={submit} loading={loading} testID="sign-in-submit-button" />
         <Txt muted style={{ textAlign: "center" }}>

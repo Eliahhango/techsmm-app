@@ -14,9 +14,9 @@ export function AuthShell({ title, subtitle, children, onBack, testID }: { title
       <KeyboardAwareScrollView
         bottomOffset={24}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xl, paddingHorizontal: spacing.xl, gap: spacing.xl, flexGrow: 1 }}
+        contentContainerStyle={{ paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xl, paddingHorizontal: spacing.xl, gap: spacing.lg, flexGrow: 1 }}
       >
-        {onBack ? <IconButton icon="arrow-left" onPress={onBack} testID="auth-back-button" /> : <View style={{ height: 44 }} />}
+        {onBack ? <IconButton icon="arrow-left" onPress={onBack} testID="auth-back-button" /> : <View style={{ height: 24 }} />}
         <View style={{ gap: spacing.sm }}>
           <Txt variant="title">{title}</Txt>
           {subtitle ? <Txt muted>{subtitle}</Txt> : null}

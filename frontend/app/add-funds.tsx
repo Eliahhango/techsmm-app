@@ -163,9 +163,9 @@ export default function AddFunds() {
             </View>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
               {(m?.methods[0]?.providers ?? ["M-Pesa", "Airtel Money", "Mixx by Yas", "Halotel"]).map((p) => (
-                <View key={p} testID={`network-${p.toLowerCase().replace(/\s+/g, "-")}`} style={{ width: "47%", flexGrow: 1, flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, height: 52, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
-                  {NETWORK_LOGOS[p] ? <Image source={NETWORK_LOGOS[p]} style={{ width: 44, height: 28 }} contentFit="contain" accessibilityLabel={`${p} logo`} /> : null}
-                  <Txt variant="caption" style={{ fontFamily: fonts.medium, flex: 1 }} numberOfLines={1}>
+                <View key={p} testID={`network-${p.toLowerCase().replace(/\s+/g, "-")}`} style={{ width: "47%", flexGrow: 1, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, height: 52, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
+                  {NETWORK_LOGOS[p] ? <Image source={NETWORK_LOGOS[p]} style={{ width: 34, height: 22 }} contentFit="contain" accessibilityLabel={`${p} logo`} /> : null}
+                  <Txt variant="caption" style={{ fontFamily: fonts.medium, flex: 1, fontSize: 11, lineHeight: 14 }} numberOfLines={2}>
                     {p}
                   </Txt>
                 </View>

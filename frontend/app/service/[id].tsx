@@ -13,7 +13,7 @@ import { useT } from "@/src/i18n";
 import { FavoriteButton } from "@/src/components/FavoriteButton";
 import { PlatformIcon } from "@/src/components/PlatformIcon";
 import { Banner, Button, Card, Chip, ErrorState, Field, InfoRow, ScreenHeader, Skeleton, Txt } from "@/src/components/ui";
-import { num, platformLabel, platformOf, priceFor, Service, tzs, tzsRate } from "@/src/format";
+import { num, platformLabel, platformOf, priceFor, Service, serviceDescription, serviceIsNew, tzs, tzsRate } from "@/src/format";
 import { fonts, radius, spacing, useTheme } from "@/src/theme";
 
 const BAR = 96;
@@ -112,15 +112,15 @@ export default function NewOrder() {
                   <Txt variant="label" muted>
                     {platformLabel(platform)} · ID {s.service}
                   </Txt>
-                  <Txt variant="h3" testID="new-order-service-name">
+                  <Txt variant="h3" numberOfLines={3} testID="new-order-service-name">
                     {s.name}
                   </Txt>
                 </View>
               </View>
               <Txt variant="label" muted>
-                {s.description || s.category}
+                {serviceDescription(s)}
               </Txt>
-              <View style={{ flexDirection: "row", gap: spacing.lg }}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: spacing.lg, rowGap: 2 }}>
                 <Txt variant="caption" numeric style={{ fontFamily: fonts.semibold }}>
                   {`${tzsRate(s.rate_tzs)} per 1,000`}
                 </Txt>
@@ -128,13 +128,14 @@ export default function NewOrder() {
                   {`Min ${num(s.min)} · Max ${num(s.max)}`}
                 </Txt>
               </View>
-              <View style={{ flexDirection: "row", gap: spacing.md }}>
-                <Txt variant="caption" color={s.refill ? colors.success : colors.muted}>
-                  {s.refill ? "Refill supported" : "No refill"}
-                </Txt>
-                <Txt variant="caption" color={s.cancel ? colors.success : colors.muted}>
-                  {s.cancel ? "Cancel supported" : "No cancel"}
-                </Txt>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+                {[serviceIsNew(s) && "NEW", s.refill && "Refill", s.cancel && "Cancel"].filter(Boolean).map((tag) => (
+                  <View key={tag as string} style={{ paddingHorizontal: 10, height: 24, borderRadius: radius.pill, backgroundColor: tag === "NEW" ? colors.brandTertiary : colors.surfaceTertiary, justifyContent: "center" }}>
+                    <Txt variant="caption" muted={tag !== "NEW"} style={{ fontFamily: fonts.medium }}>
+                      {tag as string}
+                    </Txt>
+                  </View>
+                ))}
               </View>
             </Card>
 
