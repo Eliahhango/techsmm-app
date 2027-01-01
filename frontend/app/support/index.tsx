@@ -19,7 +19,7 @@ export default function Tickets() {
   const q = useQuery({ queryKey: ["tickets"], queryFn: () => api<{ tickets: Ticket[] }>("/tickets").then((r) => r.tickets) });
 
   return (
-    <View testID="support-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
+    <View testID="support-screen" style={{ flex: 1, backgroundColor: colors.canvas }}>
       <ScreenHeader title="Support" />
       {q.isLoading ? (
         <View style={{ padding: spacing.lg }}>
@@ -57,7 +57,7 @@ export default function Tickets() {
           ListEmptyComponent={<EmptyState testID="support-empty" icon="message-circle" title="No tickets yet" message="When you contact support, your conversations will appear here." />}
         />
       )}
-      <View style={{ position: "absolute", left: spacing.lg, right: spacing.lg, bottom: insets.bottom + spacing.lg }}>
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: insets.bottom + spacing.lg, borderTopWidth: 1, borderTopColor: colors.borderSubtle, backgroundColor: colors.surface }}>
         <Button title="New ticket" icon="plus" variant="dark" onPress={() => router.push("/support/new")} testID="support-new-ticket-button" />
       </View>
     </View>

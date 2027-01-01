@@ -2,7 +2,7 @@ import Feather from "@react-native-vector-icons/feather";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
-import { FlatList, Platform, Pressable, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, Platform, Pressable, TextInput, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -46,7 +46,7 @@ export default function TicketThread() {
 
   const t = q.data?.ticket;
   return (
-    <View testID="ticket-thread-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
+    <View testID="ticket-thread-screen" style={{ flex: 1, backgroundColor: colors.canvas }}>
       <ScreenHeader title={t ? `Ticket #${t.id}` : "Ticket"} right={t ? <StatusBadge status={t.status} testID="ticket-status" /> : undefined} />
       {q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
@@ -85,21 +85,28 @@ export default function TicketThread() {
               );
             }}
           />
-          <View style={{ flexDirection: "row", alignItems: "flex-end", gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + spacing.sm, borderTopWidth: 1, borderTopColor: colors.divider, backgroundColor: colors.surface }}>
-            <TextInput
-              testID="ticket-reply-input"
-              value={text}
-              onChangeText={setText}
-              placeholder={t?.status === "Closed" ? tr("This ticket is closed") : tr("Write a reply…")}
-              editable={t?.status !== "Closed"}
-              placeholderTextColor={colors.muted}
-              multiline
-              style={{ flex: 1, maxHeight: 120, minHeight: 44, borderRadius: 22, backgroundColor: colors.surfaceTertiary, paddingHorizontal: spacing.lg, paddingTop: 12, paddingBottom: 12, fontFamily: fonts.regular, fontSize: 15, color: colors.onSurface }}
-            />
-            <Pressable testID="ticket-send-button" onPress={send} disabled={sending || !text.trim()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() ? colors.brand : colors.disabled, alignItems: "center", justifyContent: "center" }}>
-              <Feather name="send" size={18} color={text.trim() ? colors.onBrand : colors.onDisabled} />
-            </Pressable>
-          </View>
+          {t?.status === "Closed" ? (
+            <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + spacing.sm, borderTopWidth: 1, borderTopColor: colors.borderSubtle, backgroundColor: colors.surface }}>
+              <Txt variant="caption" muted style={{ textAlign: "center" }}>
+                This ticket is closed. Reopen it or create a new ticket if you need more help.
+              </Txt>
+            </View>
+          ) : (
+            <View style={{ flexDirection: "row", alignItems: "flex-end", gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + spacing.sm, borderTopWidth: 1, borderTopColor: colors.borderSubtle, backgroundColor: colors.surface }}>
+              <TextInput
+                testID="ticket-reply-input"
+                value={text}
+                onChangeText={setText}
+                placeholder={tr("Write a reply…")}
+                placeholderTextColor={colors.muted}
+                multiline
+                style={{ flex: 1, maxHeight: 120, minHeight: 44, borderRadius: 22, backgroundColor: colors.surfaceTertiary, paddingHorizontal: spacing.lg, paddingTop: 12, paddingBottom: 12, fontFamily: fonts.regular, fontSize: 15, color: colors.onSurface }}
+              />
+              <Pressable testID="ticket-send-button" onPress={send} disabled={sending || !text.trim()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() ? colors.brand : colors.disabled, alignItems: "center", justifyContent: "center" }}>
+                {sending ? <ActivityIndicator color={colors.onBrand} /> : <Feather name="send" size={18} color={text.trim() ? colors.onBrand : colors.onDisabled} />}
+              </Pressable>
+            </View>
+          )}
         </KeyboardAvoidingView>
       )}
     </View>
