@@ -12,6 +12,7 @@ import { ErrorBoundary } from "@/src/components/error-boundary";
 import { ConfirmSheet } from "@/src/components/ui";
 import { AuthProvider, useAuth } from "@/src/auth";
 import { LangProvider, useLang } from "@/src/i18n";
+import { PAGE_TRANSITION_MS } from "@/src/navigation";
 import { queryClient } from "@/src/query-client";
 import { ToastProvider } from "@/src/toast";
 import { useTheme } from "@/src/theme";
@@ -73,10 +74,19 @@ export default function RootLayout() {
               <ToastProvider>
                 <LangSync />
                 <StatusBar style="dark" />
-                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface }, animation: "slide_from_right" }}>
-                  <Stack.Screen name="index" options={{ animation: "fade" }} />
-                  <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
-                  <Stack.Screen name="order-success" options={{ gestureEnabled: false, animation: "fade_from_bottom" }} />
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: { backgroundColor: colors.surface },
+                    animation: "fade",
+                    animationDuration: PAGE_TRANSITION_MS,
+                    gestureEnabled: true,
+                    fullScreenGestureEnabled: true,
+                  }}
+                >
+                  <Stack.Screen name="index" options={{ animation: "fade", animationDuration: PAGE_TRANSITION_MS }} />
+                  <Stack.Screen name="(tabs)" options={{ animation: "fade", animationDuration: PAGE_TRANSITION_MS }} />
+                  <Stack.Screen name="order-success" options={{ gestureEnabled: false, animation: "fade", animationDuration: PAGE_TRANSITION_MS }} />
                 </Stack>
                 <SessionExpiredSheet />
               </ToastProvider>

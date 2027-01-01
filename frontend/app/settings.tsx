@@ -10,7 +10,7 @@ import { useToast } from "@/src/toast";
 import { useLang } from "@/src/i18n";
 import { spacing, useTheme } from "@/src/theme";
 
-const LANGS: Record<string, string> = { en: "English", sw: "Kiswahili", ru: "Русский", tr: "Türkçe", bp: "Português (BR)", ko: "한국어", ar: "العربية", bn: "বাংলা" };
+const LANGS: Record<string, string> = { en: "English", sw: "Kiswahili" };
 const PREFS = [
   { key: "orders", label: "Order updates" },
   { key: "payments", label: "Payments & refunds" },
@@ -92,6 +92,7 @@ export default function Settings() {
               onPress={() => {
                 save({ language: k });
                 setLang(k === "sw" ? "sw" : "en");
+                if ((user?.language ?? "") !== k) toast(k === "sw" ? "Lugha imehifadhiwa" : "Language saved", "info");
                 setLangOpen(false);
               }}
               style={{ paddingVertical: 14, flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.divider }}

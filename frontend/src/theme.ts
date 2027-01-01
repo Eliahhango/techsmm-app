@@ -68,7 +68,7 @@ export const fonts = {
 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, "2xl": 32, "3xl": 48 };
-export const radius = { sm: 6, md: 12, card: 16, lg: 20, pill: 999 };
+export const radius = { sm: 6, md: 12, card: 16, lg: 18, pill: 999 };
 
 export const defaultScheme = "light" satisfies ColorScheme;
 export const themes: { light: ThemeColors; dark?: ThemeColors } = { light };
@@ -95,5 +95,5 @@ export function makeStyles<T extends StyleSheet.NamedStyles<T> | StyleSheet.Name
 }
 
 export function shadow(c: ThemeColors) {
-  return { shadowColor: c.shadow, shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2 };
+  return { shadowColor: c.shadow, shadowOpacity: 0.05, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 };
 }

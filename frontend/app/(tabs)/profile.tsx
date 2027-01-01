@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/src/api";
 import { useAuth } from "@/src/auth";
-import { ConfirmSheet, Group, ListRow, StatusBadge, Txt } from "@/src/components/ui";
+import { Card, ConfirmSheet, Group, ListRow, StatusBadge, Txt } from "@/src/components/ui";
 import { shortDate, tzs } from "@/src/format";
 import { usesNativeTabs } from "@/src/navigation";
 import { radius, spacing, useTheme } from "@/src/theme";
@@ -21,10 +21,10 @@ export default function Profile() {
   const wallet = useQuery({ queryKey: ["wallet"], queryFn: () => api<{ balance_tzs: number; total_spent: number }>("/wallet") });
 
   return (
-    <View testID="profile-screen" style={{ flex: 1, backgroundColor: colors.surfaceSecondary }}>
+    <View testID="profile-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg, paddingBottom: bottomChrome + spacing.xl, gap: spacing.xl }}>
         <Txt variant="title">Profile</Txt>
-        <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.lg }}>
+        <Card style={{ gap: spacing.lg }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.lg }}>
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.surfaceInverse, alignItems: "center", justifyContent: "center" }}>
               <Txt variant="title" color={colors.brand}>
@@ -46,7 +46,7 @@ export default function Profile() {
               <Txt variant="caption" muted>
                 Balance
               </Txt>
-              <Txt variant="h3" numeric testID="profile-balance">
+              <Txt variant="h3" numeric testID="profile-balance" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
                 {tzs(wallet.data?.balance_tzs ?? user?.balance_tzs)}
               </Txt>
             </View>
@@ -54,7 +54,7 @@ export default function Profile() {
               <Txt variant="caption" muted>
                 Spent
               </Txt>
-              <Txt variant="h3" numeric>
+              <Txt variant="h3" numeric numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
                 {tzs(wallet.data?.total_spent)}
               </Txt>
             </View>
@@ -62,10 +62,12 @@ export default function Profile() {
               <Txt variant="caption" muted>
                 Member since
               </Txt>
-              <Txt variant="label">{shortDate(user?.created_at)}</Txt>
+              <Txt variant="label" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                {shortDate(user?.created_at)}
+              </Txt>
             </View>
           </View>
-        </View>
+        </Card>
 
         <Group title="Account">
           {!user?.email_verified ? <ListRow icon="mail" label="Verify email" onPress={() => router.push("/verify-email")} testID="profile-verify-email" /> : null}

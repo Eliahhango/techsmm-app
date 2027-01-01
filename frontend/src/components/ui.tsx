@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Modal,
   Pressable,
+  ScrollView,
   StyleProp,
   Text,
   TextInput,
@@ -102,7 +103,8 @@ export function Button({
       }}
       style={({ pressed }) => [
         {
-          height: small ? 44 : 54,
+          minHeight: small ? 44 : 54,
+          paddingVertical: small ? 9 : 14,
           paddingHorizontal: small ? spacing.lg : spacing.xl,
           borderRadius: radius.pill,
           backgroundColor: disabled ? colors.disabled : palette.bg,
@@ -123,7 +125,7 @@ export function Button({
       ) : (
         <>
           {icon ? <Feather name={icon as any} size={small ? 16 : 18} color={disabled ? colors.onDisabled : palette.fg} /> : null}
-          <Txt variant={small ? "label" : "bodyMedium"} color={disabled ? colors.onDisabled : palette.fg} style={{ fontFamily: fonts.semibold }}>
+          <Txt variant={small ? "label" : "bodyMedium"} color={disabled ? colors.onDisabled : palette.fg} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: fonts.semibold, flexShrink: 1, textAlign: "center" }}>
             {title}
           </Txt>
         </>
@@ -230,7 +232,7 @@ export function Card({ children, style, onPress, testID }: { children: ReactNode
   const base: ViewStyle = { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, ...shadow(colors) };
   if (!onPress) return <View testID={testID} style={[base, style]}>{children}</View>;
   return (
-    <Pressable testID={testID} onPress={onPress} style={({ pressed }) => [base, style, { opacity: pressed ? 0.92 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] }]}>
+    <Pressable testID={testID} onPress={onPress} style={({ pressed }) => [base, style, { opacity: pressed ? 0.94 : 1 }]}>
       {children}
     </Pressable>
   );
@@ -401,7 +403,7 @@ export function ListRow({ icon, label, value, onPress, testID, danger, last }: {
         {label}
       </Txt>
       {value ? (
-        <Txt variant="label" muted>
+        <Txt variant="label" muted numberOfLines={1} style={{ maxWidth: "48%", textAlign: "right" }}>
           {value}
         </Txt>
       ) : null}
@@ -428,11 +430,13 @@ export function Sheet({ visible, onClose, children, testID }: { visible: boolean
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent hardwareAccelerated>
       <Pressable style={{ flex: 1, backgroundColor: colors.overlay }} onPress={onClose} testID={testID ? `${testID}-backdrop` : undefined} />
-      <View testID={testID} style={{ backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
-        <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: colors.borderStrong }} />
-        {children}
+      <View testID={testID} style={{ backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, width: "100%", maxWidth: 640, alignSelf: "center", maxHeight: "88%" }}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
+          <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: colors.borderStrong }} />
+          {children}
+        </ScrollView>
       </View>
     </Modal>
   );

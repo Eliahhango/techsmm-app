@@ -70,14 +70,14 @@ export default function Reseller() {
             { label: "Child panels", value: o?.child_panels ?? "—", id: "child-panels" },
             { label: "Price level", value: o ? `×${o.multiplier}` : "—", id: "multiplier" },
           ].map((s) => (
-            <View key={s.id} style={{ flex: 1, backgroundColor: colors.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg, gap: 4 }}>
-              <Txt variant="h2" numeric testID={`reseller-stat-${s.id}`}>
+            <Card key={s.id} style={{ flex: 1, padding: spacing.md, gap: 4 }}>
+              <Txt variant="h2" numeric testID={`reseller-stat-${s.id}`} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
                 {String(s.value)}
               </Txt>
               <Txt variant="caption" muted>
                 {s.label}
               </Txt>
-            </View>
+            </Card>
           ))}
         </View>
 
@@ -91,9 +91,9 @@ export default function Reseller() {
           <Txt variant="label" color={colors.mutedInverse} numeric testID="reseller-masked-key">
             {o?.has_api_key ? o.masked_key : "No API key yet. Generate one to connect your own panel or tools."}
           </Txt>
-          <View style={{ flexDirection: "row", gap: spacing.md }}>
-            <Button title={o?.has_api_key ? "Regenerate" : "Generate key"} small variant="primary" onPress={() => setConfirm("generate")} testID="reseller-generate-key-button" style={{ flex: 1 }} />
-            {o?.has_api_key ? <Button title="Revoke" small variant="secondary" onPress={() => setConfirm("revoke")} testID="reseller-revoke-key-button" style={{ flex: 1 }} /> : null}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.md }}>
+            <Button title={o?.has_api_key ? "Regenerate" : "Generate key"} small variant="primary" onPress={() => setConfirm("generate")} testID="reseller-generate-key-button" style={{ flexGrow: 1, flexBasis: 130 }} />
+            {o?.has_api_key ? <Button title="Revoke" small variant="secondary" onPress={() => setConfirm("revoke")} testID="reseller-revoke-key-button" style={{ flexGrow: 1, flexBasis: 100 }} /> : null}
           </View>
           <Txt variant="caption" color={colors.mutedInverse}>
             Keys are shown once. Keep yours private — anyone with it can spend your balance.
@@ -108,7 +108,7 @@ export default function Reseller() {
             <InfoRow label="Currency" value="TZS" last />
           </Card>
           {DOCS.map((d) => (
-            <View key={d.action} style={{ backgroundColor: colors.surfaceSecondary, borderRadius: radius.card, padding: spacing.lg, gap: 4 }}>
+            <View key={d.action} style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: 4 }}>
               <Txt variant="label" style={{ fontFamily: fonts.semibold }}>
                 action={d.action}
               </Txt>

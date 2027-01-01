@@ -71,7 +71,7 @@ export default function Home() {
   return (
     <View testID="home-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
       <View style={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.surface }}>
-        <Pressable testID="home-avatar-button" onPress={() => router.push("/(tabs)/profile")} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surfaceInverse, alignItems: "center", justifyContent: "center" }}>
+        <Pressable testID="home-avatar-button" onPress={() => router.navigate("/(tabs)/profile")} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surfaceInverse, alignItems: "center", justifyContent: "center" }}>
           <Txt variant="h3" color={colors.brand}>
             {name.slice(0, 1).toUpperCase()}
           </Txt>
@@ -97,7 +97,7 @@ export default function Home() {
         ) : (
           <>
             <Animated.View entering={FadeInDown.duration(400)}>
-              {d ? <WalletCard balance={d.user.balance_tzs} subtitle="Tanzanian Shilling · Mobile money top-ups" /> : <Skeleton height={190} style={{ borderRadius: 24 }} />}
+              {d ? <WalletCard balance={d.user.balance_tzs} subtitle="Tanzanian Shilling · Mobile money top-ups" /> : <Skeleton height={190} style={{ borderRadius: radius.lg }} />}
             </Animated.View>
 
             {d && !d.user.email_verified ? (
@@ -110,7 +110,7 @@ export default function Home() {
                 { label: "Active", value: d?.active_orders, id: "active" },
                 { label: "Completed", value: d?.completed_orders, id: "completed" },
               ].map((s) => (
-                <View key={s.id} style={{ flex: 1, backgroundColor: colors.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs }}>
+                <Card key={s.id} style={{ flex: 1, padding: spacing.md, gap: spacing.xs, alignItems: "center" }}>
                   {d ? (
                     <Txt variant="h2" numeric testID={`home-stat-${s.id}`}>
                       {s.value}
@@ -121,7 +121,7 @@ export default function Home() {
                   <Txt variant="caption" muted numberOfLines={2} style={{ textAlign: "center", fontSize: 11, lineHeight: 14 }}>
                     {s.label}
                   </Txt>
-                </View>
+                </Card>
               ))}
             </Animated.View>
 
@@ -131,10 +131,10 @@ export default function Home() {
 
             {platforms.length ? (
               <View style={{ gap: spacing.md }}>
-                <SectionTitle title="Platforms" action="See all" onAction={() => router.push("/(tabs)/services")} testID="home-platforms-see-all" />
+                <SectionTitle title="Platforms" action="See all" onAction={() => router.navigate("/(tabs)/services")} testID="home-platforms-see-all" />
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.lg, paddingRight: spacing.lg }}>
                   {platforms.map((p) => (
-                    <Pressable key={p.key} testID={`home-platform-${p.key}`} onPress={() => router.push({ pathname: "/(tabs)/services", params: { platform: p.key } })} style={{ alignItems: "center", gap: spacing.sm, width: 72 }}>
+                    <Pressable key={p.key} testID={`home-platform-${p.key}`} onPress={() => router.navigate({ pathname: "/(tabs)/services", params: { platform: p.key } })} style={{ alignItems: "center", gap: spacing.sm, width: 72 }}>
                       <PlatformIcon platform={p.key} size={56} />
                       <Txt variant="caption" numberOfLines={1}>
                         {p.label}
@@ -186,14 +186,14 @@ export default function Home() {
             ) : null}
 
             <View style={{ gap: spacing.md }}>
-              <SectionTitle title="Recent orders" action={d?.recent_orders.length ? "View all" : undefined} onAction={() => router.push("/(tabs)/orders")} testID="home-orders-view-all" />
+              <SectionTitle title="Recent orders" action={d?.recent_orders.length ? "View all" : undefined} onAction={() => router.navigate("/(tabs)/orders")} testID="home-orders-view-all" />
               {!d ? (
                 <Skeleton height={110} style={{ borderRadius: radius.lg }} />
               ) : d.recent_orders.length ? (
                 d.recent_orders.map((o) => <OrderCard key={o.id} order={o} />)
               ) : (
                 <Card>
-                  <EmptyState testID="home-orders-empty" icon="package" title="No orders yet" message="Your orders will show up here with live status." action="Explore services" onAction={() => router.push("/(tabs)/services")} />
+                  <EmptyState testID="home-orders-empty" icon="package" title="No orders yet" message="Your orders will show up here with live status." action="Explore services" onAction={() => router.navigate("/(tabs)/services")} />
                 </Card>
               )}
             </View>

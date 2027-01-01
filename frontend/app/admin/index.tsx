@@ -68,9 +68,9 @@ export default function Admin() {
               { label: "Orders", value: o ? String(o.today_orders) : null, id: "orders" },
               { label: "Users", value: o ? String(o.users) : null, id: "users" },
             ].map((s) => (
-              <View key={s.id} style={{ width: "48%", flexGrow: 1, backgroundColor: s.id === "sales" ? colors.surfaceInverse : colors.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg, gap: 4 }}>
+              <Card key={s.id} style={{ width: "48%", flexGrow: 1, padding: spacing.lg, gap: 4, ...(s.id === "sales" ? { backgroundColor: colors.surfaceInverse, borderColor: colors.surfaceInverse } : {}) }}>
                 {s.value ? (
-                  <Txt variant="h2" numeric color={s.id === "sales" ? colors.brand : undefined} testID={`admin-stat-${s.id}`}>
+                  <Txt variant="h2" numeric color={s.id === "sales" ? colors.brand : undefined} testID={`admin-stat-${s.id}`} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
                     {s.value}
                   </Txt>
                 ) : (
@@ -79,7 +79,7 @@ export default function Admin() {
                 <Txt variant="caption" color={s.id === "sales" ? colors.mutedInverse : colors.muted}>
                   {s.label}
                 </Txt>
-              </View>
+              </Card>
             ))}
           </View>
 
@@ -100,7 +100,7 @@ export default function Admin() {
             </Txt>
           </Card>
 
-          <View style={{ flexDirection: "row", gap: spacing.sm }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
             <Chip label="Pending deposits" count={o?.pending_deposits} active={tab === "deposits"} onPress={() => setTab("deposits")} testID="admin-tab-deposits" />
             <Chip label="Open tickets" count={o?.open_tickets} active={tab === "tickets"} onPress={() => setTab("tickets")} testID="admin-tab-tickets" />
           </View>

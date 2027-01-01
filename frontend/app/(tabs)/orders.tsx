@@ -93,7 +93,7 @@ export default function Orders() {
               title={status === "All" && !query ? "No orders yet" : "Nothing here"}
               message={status === "All" && !query ? "Place your first order and track it here." : "No orders match this filter."}
               action={status === "All" && !query ? "New order" : undefined}
-              onAction={() => router.push("/(tabs)/services")}
+              onAction={() => router.navigate("/(tabs)/services")}
             />
           }
         />

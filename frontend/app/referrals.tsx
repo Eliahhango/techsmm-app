@@ -39,7 +39,7 @@ export default function Referrals() {
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : (
         <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.xl, paddingBottom: insets.bottom + spacing.xl }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} tintColor={colors.onSurface} />}>
-          <View style={{ backgroundColor: colors.surfaceInverse, borderRadius: 24, padding: spacing.xl, gap: spacing.lg }}>
+          <View style={{ backgroundColor: colors.surfaceInverse, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.surfaceInverse, padding: spacing.lg, gap: spacing.lg }}>
             <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" }}>
               <Feather name="gift" size={24} color={colors.onBrand} />
             </View>
@@ -59,14 +59,15 @@ export default function Referrals() {
                 <Skeleton height={32} width={140} />
               )}
             </View>
-            <View style={{ flexDirection: "row", gap: spacing.md }}>
-              <Button title="Share invite" icon="share-2" variant="primary" onPress={share} testID="referral-share-button" style={{ flex: 1 }} />
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.md }}>
+              <Button title="Share invite" icon="share-2" variant="primary" small onPress={share} testID="referral-share-button" style={{ flexGrow: 1, flexBasis: 140 }} />
               <Button
                 title="Copy code"
                 icon="copy"
                 variant="secondary"
+                small
                 testID="referral-copy-button"
-                style={{ flex: 1 }}
+                style={{ flexGrow: 1, flexBasis: 140 }}
                 onPress={async () => {
                   if (!r) return;
                   await Clipboard.setStringAsync(r.code);
@@ -81,14 +82,14 @@ export default function Referrals() {
               { label: "Rewarded", value: r ? String(r.rewarded) : "—", id: "rewarded" },
               { label: "Earned", value: r ? tzs(r.earned_tzs) : "—", id: "earned" },
             ].map((s) => (
-              <View key={s.id} style={{ flex: 1, backgroundColor: colors.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg, gap: 4 }}>
-                <Txt variant="h3" numeric testID={`referral-stat-${s.id}`}>
+              <Card key={s.id} style={{ flex: 1, padding: spacing.md, gap: 4 }}>
+                <Txt variant="h3" numeric testID={`referral-stat-${s.id}`} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
                   {s.value}
                 </Txt>
                 <Txt variant="caption" muted>
                   {s.label}
                 </Txt>
-              </View>
+              </Card>
             ))}
           </View>
           <Card style={{ gap: spacing.md }}>

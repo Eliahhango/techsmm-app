@@ -37,7 +37,7 @@ export default function DepositDetail() {
             <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.brandTertiary, alignItems: "center", justifyContent: "center" }}>
               <Feather name="arrow-down-left" size={24} color={colors.onBrandTertiary} />
             </View>
-            <Txt variant="display" numeric testID="deposit-detail-amount">
+            <Txt variant="display" numeric testID="deposit-detail-amount" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ maxWidth: "100%", textAlign: "center" }}>
               {tzs(d.amount_tzs, { sign: true })}
             </Txt>
             <StatusBadge status={d.status} testID="deposit-detail-status" />

@@ -19,7 +19,10 @@ const SLIDES = [
 export default function Onboarding() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const gutter = width < 360 ? spacing.lg : spacing.xl;
+  const titleSize = Math.min(38, Math.max(28, Math.round(width * 0.105)));
+  const logoWidth = Math.min(110, Math.round(width * 0.26));
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const { lang, setLang } = useLang();
@@ -32,12 +35,12 @@ export default function Onboarding() {
 
   return (
     <View testID="onboarding-screen" style={{ flex: 1, backgroundColor: colors.surface, paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.lg }}>
-      <View style={{ paddingHorizontal: spacing.xl, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <View style={{ backgroundColor: colors.surfaceInverse, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }}>
-          <Image source={require("../assets/images/techsmm-logo.png")} style={{ width: 110, height: 23 }} contentFit="contain" />
+      <View style={{ paddingHorizontal: gutter, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.sm }}>
+        <View style={{ backgroundColor: colors.surfaceInverse, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}>
+          <Image source={require("../assets/images/techsmm-logo.png")} style={{ width: logoWidth, height: logoWidth / (864 / 182) }} contentFit="contain" />
         </View>
-        <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center" }}>
-          <Pressable onPress={() => setLang(lang === "sw" ? "en" : "sw")} testID="onboarding-language-toggle" style={{ minHeight: 44, paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, flexDirection: "row", alignItems: "center", gap: 6 }}>
+        <View style={{ flexDirection: "row", gap: spacing.xs, alignItems: "center" }}>
+          <Pressable onPress={() => setLang(lang === "sw" ? "en" : "sw")} testID="onboarding-language-toggle" style={{ minHeight: 44, paddingHorizontal: spacing.sm, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Feather name="globe" size={14} color={colors.onSurface} />
             <Txt variant="label">{lang === "sw" ? "English" : "Kiswahili"}</Txt>
           </Pressable>
@@ -57,11 +60,11 @@ export default function Onboarding() {
         keyExtractor={(s) => s.title}
         onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
         renderItem={({ item }) => (
-          <View style={{ width, paddingHorizontal: spacing.xl, paddingTop: spacing["2xl"], justifyContent: "center", gap: spacing.xl }}>
-            <View style={{ width: 88, height: 88, borderRadius: 28, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" }}>
-              <Feather name={item.icon as any} size={38} color={colors.onBrand} />
+          <View style={{ width, paddingHorizontal: gutter, paddingTop: height < 640 ? spacing.lg : spacing["2xl"], justifyContent: "center", gap: spacing.xl }}>
+            <View style={{ width: height < 640 ? 72 : 88, height: height < 640 ? 72 : 88, borderRadius: 28, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" }}>
+              <Feather name={item.icon as any} size={height < 640 ? 30 : 38} color={colors.onBrand} />
             </View>
-            <Txt variant="display" style={{ fontSize: 38, lineHeight: 44 }}>
+            <Txt variant="display" style={{ fontSize: titleSize, lineHeight: Math.round(titleSize * 1.16) }}>
               {item.title}
             </Txt>
             <Txt muted style={{ fontSize: 16, lineHeight: 24 }}>
@@ -70,7 +73,7 @@ export default function Onboarding() {
           </View>
         )}
       />
-      <View style={{ paddingHorizontal: spacing.xl, gap: spacing.lg }}>
+      <View style={{ paddingHorizontal: gutter, gap: spacing.lg }}>
         <View style={{ flexDirection: "row", gap: 6 }}>
           {SLIDES.map((_, i) => (
             <View key={i} style={{ height: 6, width: i === index ? 24 : 6, borderRadius: 3, backgroundColor: i === index ? colors.onSurface : colors.border }} />

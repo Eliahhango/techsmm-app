@@ -167,7 +167,7 @@ export default function NewOrder() {
               </ScrollView>
             </View>
 
-            <Card style={{ gap: 0, backgroundColor: colors.surfaceSecondary }}>
+            <Card style={{ gap: 0 }}>
               <Txt variant="h3" style={{ marginBottom: spacing.sm }}>
                 Order summary
               </Txt>

@@ -148,7 +148,7 @@ export default function AddFunds() {
 
         <View style={{ gap: spacing.md }}>
           <Txt variant="label">Payment method</Txt>
-          <Card testID="add-funds-method-snippe" style={{ gap: spacing.md, borderColor: colors.onSurface, borderWidth: 1.5 }}>
+          <Card testID="add-funds-method-snippe" style={{ gap: spacing.md, borderColor: colors.onSurface }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
               <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" }}>
                 <Feather name="smartphone" size={18} color={colors.onBrand} />
@@ -176,7 +176,7 @@ export default function AddFunds() {
 
         <Field label="Mobile money number" icon="phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="0712 345 678" error={errors.phone} testID="add-funds-phone-input" />
 
-        <Card style={{ gap: spacing.md, backgroundColor: colors.surfaceSecondary }}>
+        <Card style={{ gap: spacing.md }}>
           <Txt variant="h3">How it works</Txt>
           {["Enter the amount and your mobile money number.", "You'll get a payment prompt on your phone.", "Enter your PIN to approve — your wallet updates automatically."].map((t, i) => (
             <View key={t} style={{ flexDirection: "row", gap: spacing.md }}>

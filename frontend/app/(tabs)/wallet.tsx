@@ -6,7 +6,7 @@ import { FlatList, Pressable, RefreshControl, ScrollView, View } from "react-nat
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/src/api";
-import { Banner, Chip, EmptyState, ErrorState, Skeleton, SkeletonList, StatusBadge, Txt } from "@/src/components/ui";
+import { Banner, Card, Chip, EmptyState, ErrorState, Skeleton, SkeletonList, StatusBadge, Txt } from "@/src/components/ui";
 import { WalletCard } from "@/src/components/WalletCard";
 import { shortDate, tzs } from "@/src/format";
 import { usesNativeTabs } from "@/src/navigation";
@@ -77,7 +77,7 @@ export default function Wallet() {
 
   const header = (
     <View style={{ gap: spacing.xl, paddingBottom: spacing.md }}>
-      {s ? <WalletCard balance={s.balance_tzs} subtitle="Currency · Tanzanian Shilling (TSH)" /> : <Skeleton height={190} style={{ borderRadius: 24 }} />}
+      {s ? <WalletCard balance={s.balance_tzs} subtitle="Currency · Tanzanian Shilling (TSH)" /> : <Skeleton height={190} style={{ borderRadius: radius.lg }} />}
       {s && !s.payments_enabled ? <Banner icon="alert-triangle" tone="warning" text="Mobile money top-ups are not connected yet." testID="wallet-payments-disabled" /> : null}
       {s?.pending_deposits ? <Banner icon="clock" tone="info" text={`${s.pending_deposits} payment${s.pending_deposits > 1 ? "s" : ""} awaiting confirmation`} testID="wallet-pending-banner" /> : null}
       <View style={{ flexDirection: "row", gap: spacing.md }}>
@@ -85,10 +85,10 @@ export default function Wallet() {
           { label: "Total deposits", value: s?.total_deposits, icon: "arrow-down-left", id: "deposits" },
           { label: "Total spending", value: s?.total_spent, icon: "arrow-up-right", id: "spent" },
         ].map((x) => (
-          <View key={x.id} style={{ flex: 1, backgroundColor: colors.surfaceSecondary, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm }}>
+          <Card key={x.id} style={{ flex: 1, padding: spacing.md, gap: spacing.sm }}>
             <Feather name={x.icon as any} size={18} color={colors.onSurface} />
             {s ? (
-              <Txt variant="h3" numeric testID={`wallet-${x.id}`}>
+              <Txt variant="h3" numeric testID={`wallet-${x.id}`} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
                 {tzs(x.value)}
               </Txt>
             ) : (
@@ -97,7 +97,7 @@ export default function Wallet() {
             <Txt variant="caption" muted>
               {x.label}
             </Txt>
-          </View>
+          </Card>
         ))}
       </View>
       <View style={{ gap: spacing.md }}>
