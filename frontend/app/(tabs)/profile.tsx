@@ -21,7 +21,7 @@ export default function Profile() {
   const wallet = useQuery({ queryKey: ["wallet"], queryFn: () => api<{ balance_tzs: number; total_spent: number }>("/wallet") });
 
   return (
-    <View testID="profile-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
+    <View testID="profile-screen" style={{ flex: 1, backgroundColor: colors.canvas }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg, paddingBottom: bottomChrome + spacing.xl, gap: spacing.xl }}>
         <Txt variant="title">Profile</Txt>
         <Card style={{ gap: spacing.lg }}>

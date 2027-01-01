@@ -69,7 +69,7 @@ export default function Home() {
   const name = d?.user.username ?? user?.username ?? "";
 
   return (
-    <View testID="home-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
+    <View testID="home-screen" style={{ flex: 1, backgroundColor: colors.canvas }}>
       <View style={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.surface }}>
         <Pressable testID="home-avatar-button" onPress={() => router.navigate("/(tabs)/profile")} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surfaceInverse, alignItems: "center", justifyContent: "center" }}>
           <Txt variant="h3" color={colors.brand}>

@@ -432,7 +432,7 @@ export function InfoRow({ label, value, testID, last, mono }: { label: string; v
         {label}
       </Txt>
       {typeof value === "string" || typeof value === "number" ? (
-        <Txt testID={testID} variant="label" numeric={mono} style={{ flex: 1, textAlign: "right", fontFamily: fonts.semibold }} selectable>
+        <Txt testID={testID} variant="label" numeric={mono} style={{ flex: 1, textAlign: "right", fontFamily: mono ? fonts.mono : fonts.semibold }} selectable>
           {value}
         </Txt>
       ) : (

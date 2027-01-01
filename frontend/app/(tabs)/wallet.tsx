@@ -112,7 +112,7 @@ export default function Wallet() {
   );
 
   return (
-    <View testID="wallet-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
+    <View testID="wallet-screen" style={{ flex: 1, backgroundColor: colors.canvas }}>
       <View style={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.md, backgroundColor: colors.surface }}>
         <Txt variant="title">Wallet</Txt>
       </View>

@@ -90,7 +90,7 @@ export default function Services() {
   }, [enriched, platform, query]);
 
   return (
-    <View testID="services-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
+    <View testID="services-screen" style={{ flex: 1, backgroundColor: colors.canvas }}>
       <View style={{ paddingTop: insets.top + spacing.md, backgroundColor: colors.surface, gap: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md }}>
           <Txt variant="title">Services</Txt>

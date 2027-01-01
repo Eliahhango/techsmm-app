@@ -53,7 +53,7 @@ export default function Orders() {
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
   return (
-    <View testID="orders-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
+    <View testID="orders-screen" style={{ flex: 1, backgroundColor: colors.canvas }}>
       <View style={{ paddingTop: insets.top + spacing.md, backgroundColor: colors.surface, gap: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>

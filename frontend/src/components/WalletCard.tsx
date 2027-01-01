@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { Button, Txt } from "@/src/components/ui";
 import { tzs } from "@/src/format";
-import { radius, shadow, spacing, useTheme } from "@/src/theme";
+import { fonts, radius, shadow, spacing, useTheme } from "@/src/theme";
 
 export function WalletCard({ balance, subtitle, testID = "wallet-card", showOrderAction = false }: { balance: number; subtitle?: string; testID?: string; showOrderAction?: boolean }) {
   const { colors } = useTheme();
@@ -27,7 +27,7 @@ export function WalletCard({ balance, subtitle, testID = "wallet-card", showOrde
             <Feather name={hidden ? "eye-off" : "eye"} size={18} color={colors.mutedInverse} />
           </Pressable>
         </View>
-        <Txt variant="display" color={colors.onSurfaceInverse} numeric testID={`${testID}-balance`} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55}>
+        <Txt variant="display" color={colors.onSurfaceInverse} numeric testID={`${testID}-balance`} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55} style={{ fontFamily: fonts.mono }}>
           {hidden ? "TSH ••••••" : tzs(balance)}
         </Txt>
         {subtitle ? (
