@@ -19,7 +19,7 @@ import {
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { statusColor, statusLabel } from "@/src/format";
+import { statusLabel } from "@/src/format";
 import { translate, useLang } from "@/src/i18n";
 import { fonts, makeStyles, radius, shadow, spacing, useTheme } from "@/src/theme";
 
@@ -238,13 +238,41 @@ export function Card({ children, style, onPress, testID }: { children: ReactNode
   );
 }
 
+function badgePair(status: string, colors: ReturnType<typeof useTheme>["colors"]) {
+  switch (status) {
+    case "Completed":
+    case "Approved":
+    case "Answered":
+    case "Verified":
+    case "Active":
+      return { bg: colors.badgeSuccessBg, fg: colors.badgeSuccessFg };
+    case "Pending":
+    case "Unverified":
+      return { bg: colors.badgeWarningBg, fg: colors.badgeWarningFg };
+    case "Processing":
+    case "In progress":
+      return { bg: colors.badgeProgressBg, fg: colors.badgeProgressFg };
+    case "Partial":
+      return { bg: colors.badgeInfoBg, fg: colors.badgeInfoFg };
+    case "Canceled":
+    case "Failed":
+    case "Rejected":
+    case "Underpaid":
+    case "Closed":
+    case "Inactive":
+      return { bg: colors.badgeErrorBg, fg: colors.badgeErrorFg };
+    default:
+      return { bg: colors.badgeInfoBg, fg: colors.badgeInfoFg };
+  }
+}
+
 export function StatusBadge({ status, testID }: { status: string; testID?: string }) {
   const { colors } = useTheme();
-  const c = statusColor(status, colors);
+  const { bg, fg } = badgePair(status, colors);
   return (
-    <View testID={testID} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, height: 26, borderRadius: radius.pill, backgroundColor: `${c}1A`, alignSelf: "flex-start" }}>
-      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c }} />
-      <Txt variant="label" color={c} style={{ fontSize: 12 }}>
+    <View testID={testID} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, height: 26, borderRadius: radius.pill, backgroundColor: bg, alignSelf: "flex-start" }}>
+      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} />
+      <Txt variant="label" color={fg} style={{ fontSize: 12 }}>
         {statusLabel(status)}
       </Txt>
     </View>
