@@ -77,7 +77,7 @@ export function Button({
 }: {
   title: string;
   onPress?: () => void;
-  variant?: "primary" | "dark" | "secondary" | "ghost" | "danger";
+  variant?: "primary" | "dark" | "darkGlass" | "secondary" | "ghost" | "danger";
   loading?: boolean;
   disabled?: boolean;
   icon?: string;
@@ -90,6 +90,7 @@ export function Button({
   const palette = {
     primary: { bg: colors.brandPrimary, fg: colors.onBrandPrimary, border: colors.brandPrimary },
     dark: { bg: colors.surfaceInverse, fg: colors.onSurfaceInverse, border: colors.surfaceInverse },
+    darkGlass: { bg: colors.surfaceInverseSubtle, fg: colors.onSurfaceInverse, border: colors.borderInverse },
     secondary: { bg: colors.surface, fg: colors.onSurface, border: colors.border },
     ghost: { bg: "transparent", fg: colors.onSurface, border: "transparent" },
     danger: { bg: colors.surface, fg: colors.error, border: colors.border },
