@@ -12,7 +12,7 @@ import { OrderCard } from "@/src/components/OrderCard";
 import { PlatformIcon } from "@/src/components/PlatformIcon";
 import { Banner, Card, EmptyState, ErrorState, IconButton, SectionTitle, Skeleton, Txt } from "@/src/components/ui";
 import { WalletCard } from "@/src/components/WalletCard";
-import { greeting, Order, PLATFORMS, PlatformKey, platformOf, shortDate, tzs, tzsRate } from "@/src/format";
+import { greeting, Order, PLATFORMS, PlatformKey, platformOf, shortDate, tzsRate } from "@/src/format";
 import { useFavorites, useServices } from "@/src/hooks";
 import { FavoriteButton } from "@/src/components/FavoriteButton";
 import { usesNativeTabs } from "@/src/navigation";

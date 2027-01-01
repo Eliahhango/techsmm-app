@@ -10,7 +10,7 @@ import { Button, Card, Chip, EmptyState, ErrorState, ScreenHeader, Skeleton, Sta
 import { dateTime, shortDate, tzs } from "@/src/format";
 import { useToast } from "@/src/toast";
 import { useT } from "@/src/i18n";
-import { radius, spacing, useTheme } from "@/src/theme";
+import { spacing, useTheme } from "@/src/theme";
 
 type Overview = { today_sales: number; today_deposits: number; today_orders: number; users: number; pending_deposits: number; open_tickets: number; daily: { date: string; sales: number; deposits: number }[] };
 type Dep = { id: number; amount_tzs: number; status: string; username: string; phone: string; provider_reference: string | null; created_at: string };

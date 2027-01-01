@@ -9,7 +9,7 @@ import { useAuth } from "@/src/auth";
 import { Card, ConfirmSheet, Group, ListRow, StatusBadge, Txt } from "@/src/components/ui";
 import { shortDate, tzs } from "@/src/format";
 import { usesNativeTabs } from "@/src/navigation";
-import { radius, spacing, useTheme } from "@/src/theme";
+import { spacing, useTheme } from "@/src/theme";
 
 export default function Profile() {
   const { colors } = useTheme();

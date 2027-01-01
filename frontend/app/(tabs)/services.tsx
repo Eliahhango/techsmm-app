@@ -1,6 +1,6 @@
 import Feather from "@react-native-vector-icons/feather";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { FlatList, RefreshControl, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -69,12 +69,9 @@ export default function Services() {
   const t = useT();
   const { data, isLoading, isError, error, refetch, isRefetching } = useServices();
   const [query, setQuery] = useState("");
-  const [platform, setPlatform] = useState<PlatformKey | "all">("all");
+  const [selected, setSelected] = useState<PlatformKey | "all" | null>(null);
+  const platform: PlatformKey | "all" = selected ?? ((params.platform as PlatformKey) || "all");
   const bottomChrome = usesNativeTabs ? insets.bottom : 0;
-
-  useEffect(() => {
-    if (params.platform) setPlatform(params.platform as PlatformKey);
-  }, [params.platform]);
 
   const enriched = useMemo(() => (data ?? []).map((s) => ({ s, p: platformOf(`${s.category} ${s.name}`) })), [data]);
   const available = useMemo(() => {
@@ -105,7 +102,7 @@ export default function Services() {
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ height: 56, flexGrow: 0 }} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg, alignItems: "center" }}>
           {available.map((p) => (
-            <Chip key={p.key} label={p.label} active={platform === p.key} onPress={() => setPlatform(p.key)} testID={`services-filter-${p.key}`} />
+            <Chip key={p.key} label={p.label} active={platform === p.key} onPress={() => setSelected(p.key)} testID={`services-filter-${p.key}`} />
           ))}
         </ScrollView>
       </View>
@@ -129,7 +126,7 @@ export default function Services() {
               {`${num(filtered.length)} services · prices in TSH per 1,000`}
             </Txt>
           }
-          ListEmptyComponent={<EmptyState testID="services-empty" icon="search" title="No services found" message="Try another keyword or platform." action="Clear filters" onAction={() => { setQuery(""); setPlatform("all"); }} />}
+          ListEmptyComponent={<EmptyState testID="services-empty" icon="search" title="No services found" message="Try another keyword or platform." action="Clear filters" onAction={() => { setQuery(""); setSelected("all"); }} />}
         />
       )}
     </View>
