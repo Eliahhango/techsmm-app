@@ -229,10 +229,10 @@ export function Field({
 
 export function Card({ children, style, onPress, testID }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; testID?: string }) {
   const { colors } = useTheme();
-  const base: ViewStyle = { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, ...shadow(colors) };
+  const base: ViewStyle = { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.borderSubtle, padding: spacing.lg, ...shadow(colors) };
   if (!onPress) return <View testID={testID} style={[base, style]}>{children}</View>;
   return (
-    <Pressable testID={testID} onPress={onPress} style={({ pressed }) => [base, style, { opacity: pressed ? 0.94 : 1 }]}>
+    <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [base, style, pressed && { transform: [{ scale: 0.985 }], backgroundColor: colors.surfaceSecondary }]}>
       {children}
     </Pressable>
   );
