@@ -6,6 +6,7 @@ import { RefreshControl, ScrollView, Share, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/src/api";
+import { LinearGradient } from "expo-linear-gradient";
 import { Button, Card, ErrorState, ScreenHeader, Skeleton, Txt } from "@/src/components/ui";
 import { tzs } from "@/src/format";
 import { useLang } from "@/src/i18n";
@@ -33,18 +34,18 @@ export default function Referrals() {
   };
 
   return (
-    <View testID="referrals-screen" style={{ flex: 1, backgroundColor: colors.surface }}>
+    <View testID="referrals-screen" style={{ flex: 1, backgroundColor: colors.canvas }}>
       <ScreenHeader title="Invite friends" />
       {q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : (
         <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.xl, paddingBottom: insets.bottom + spacing.xl }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} tintColor={colors.onSurface} />}>
-          <View style={{ backgroundColor: colors.surfaceInverse, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.surfaceInverse, padding: spacing.lg, gap: spacing.lg }}>
+          <LinearGradient colors={["#1A1D21", "#0C0D0E"]} style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)", padding: spacing.lg, gap: spacing.lg }}>
             <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" }}>
               <Feather name="gift" size={24} color={colors.onBrand} />
             </View>
             <Txt variant="title" color={colors.onSurfaceInverse}>
-              Invite friends, earn TSH 1,000
+              {`Invite friends, earn ${tzs(r?.reward_tzs ?? 1000)}`}
             </Txt>
             <Txt color={colors.mutedInverse}>{"Share your code. You get credit when a friend's first top-up completes."}</Txt>
             <View style={{ backgroundColor: "rgba(255,255,255,0.08)", borderRadius: radius.card, padding: spacing.lg, gap: 4 }}>
@@ -64,7 +65,7 @@ export default function Referrals() {
               <Button
                 title="Copy code"
                 icon="copy"
-                variant="secondary"
+                variant="darkGlass"
                 small
                 testID="referral-copy-button"
                 style={{ flexGrow: 1, flexBasis: 140 }}
@@ -75,7 +76,7 @@ export default function Referrals() {
                 }}
               />
             </View>
-          </View>
+          </LinearGradient>
           <View style={{ flexDirection: "row", gap: spacing.md }}>
             {[
               { label: "Invited", value: r ? String(r.invited) : "—", id: "invited" },
@@ -96,7 +97,7 @@ export default function Referrals() {
             <Txt variant="h3">How it works</Txt>
             {(lang === "sw"
               ? ["Shiriki msimbo au kiungo chako na rafiki.", "Rafiki anaweka msimbo wakati wa kufungua akaunti.", "Malipo yake ya kwanza yakikamilika, unapata TSH 1,000 kwenye pochi."]
-              : ["Share your code or link with a friend.", "They enter it when creating their account.", "When their first top-up completes, TSH 1,000 lands in your wallet."]
+              : ["Share your code or link with a friend.", "They enter it when creating their account.", `When their first top-up completes, ${tzs(r?.reward_tzs ?? 1000)} lands in your wallet.`]
             ).map((t, i) => (
               <View key={t} style={{ flexDirection: "row", gap: spacing.md }}>
                 <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: colors.surfaceInverse, alignItems: "center", justifyContent: "center" }}>
