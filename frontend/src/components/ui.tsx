@@ -73,6 +73,7 @@ export function Button({
   testID,
   style,
   small,
+  accessibilityLabel,
 }: {
   title: string;
   onPress?: () => void;
@@ -83,6 +84,7 @@ export function Button({
   testID?: string;
   style?: StyleProp<ViewStyle>;
   small?: boolean;
+  accessibilityLabel?: string;
 }) {
   const { colors } = useTheme();
   const palette = {
@@ -96,6 +98,8 @@ export function Button({
   return (
     <Pressable
       testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
       disabled={off}
       onPress={() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -134,11 +138,13 @@ export function Button({
   );
 }
 
-export function IconButton({ icon, onPress, testID, badge }: { icon: string; onPress: () => void; testID?: string; badge?: boolean }) {
+export function IconButton({ icon, onPress, testID, badge, accessibilityLabel }: { icon: string; onPress: () => void; testID?: string; badge?: boolean; accessibilityLabel?: string }) {
   const { colors } = useTheme();
   return (
     <Pressable
       testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? icon}
       onPress={onPress}
       hitSlop={6}
       style={({ pressed }) => ({
@@ -279,16 +285,18 @@ export function StatusBadge({ status, testID }: { status: string; testID?: strin
   );
 }
 
-export function Chip({ label, active, onPress, testID, count }: { label: string; active: boolean; onPress: () => void; testID?: string; count?: number }) {
+export function Chip({ label, active, onPress, testID, count, accessibilityLabel }: { label: string; active: boolean; onPress: () => void; testID?: string; count?: number; accessibilityLabel?: string }) {
   const { colors } = useTheme();
   return (
     <Pressable
       testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
       onPress={() => {
         Haptics.selectionAsync().catch(() => {});
         onPress();
       }}
-      style={{
+      style={({ pressed }) => ({
         height: 36,
         flexShrink: 0,
         paddingHorizontal: spacing.lg,
@@ -299,7 +307,9 @@ export function Chip({ label, active, onPress, testID, count }: { label: string;
         flexDirection: "row",
         alignItems: "center",
         gap: 6,
-      }}
+        opacity: pressed ? 0.85 : 1,
+        transform: [{ scale: pressed ? 0.97 : 1 }],
+      })}
     >
       <Txt variant="label" color={active ? colors.onSurfaceInverse : colors.onSurface}>
         {label}
@@ -324,10 +334,21 @@ export function Skeleton({ height = 16, width = "100%", style }: { height?: numb
 }
 
 export function SkeletonList({ rows = 4 }: { rows?: number }) {
+  const { colors } = useTheme();
   return (
     <View style={{ gap: spacing.md }} testID="skeleton-list">
       {Array.from({ length: rows }).map((_, i) => (
-        <Skeleton key={i} height={92} style={{ borderRadius: radius.lg }} />
+        <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderSubtle }}>
+          <Skeleton height={40} width={40} style={{ borderRadius: 20 }} />
+          <View style={{ flex: 1, gap: 6 }}>
+            <Skeleton height={14} width="60%" />
+            <Skeleton height={12} width="40%" />
+          </View>
+          <View style={{ alignItems: "flex-end", gap: 6 }}>
+            <Skeleton height={14} width={64} />
+            <Skeleton height={20} width={56} style={{ borderRadius: radius.pill }} />
+          </View>
+        </View>
       ))}
     </View>
   );
@@ -420,10 +441,10 @@ export function InfoRow({ label, value, testID, last, mono }: { label: string; v
   );
 }
 
-export function ListRow({ icon, label, value, onPress, testID, danger, last }: { icon: string; label: string; value?: string; onPress: () => void; testID?: string; danger?: boolean; last?: boolean }) {
+export function ListRow({ icon, label, value, onPress, testID, danger, last, accessibilityLabel }: { icon: string; label: string; value?: string; onPress: () => void; testID?: string; danger?: boolean; last?: boolean; accessibilityLabel?: string }) {
   const { colors } = useTheme();
   return (
-    <Pressable testID={testID} onPress={onPress} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: 14, paddingHorizontal: spacing.lg, backgroundColor: pressed ? colors.surfaceSecondary : colors.surface, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.divider })}>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress(); }} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: 14, paddingHorizontal: spacing.lg, backgroundColor: pressed ? colors.surfaceSecondary : colors.surface, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.divider })}>
       <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: danger ? `${colors.error}14` : colors.surfaceTertiary, alignItems: "center", justifyContent: "center" }}>
         <Feather name={icon as any} size={17} color={danger ? colors.error : colors.onSurface} />
       </View>
