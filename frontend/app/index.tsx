@@ -20,13 +20,13 @@ export default function Splash() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [minDone, setMinDone] = useState(false);
-  const bar = useSharedValue(0);
+  const pulse = useSharedValue(0.55);
 
   useEffect(() => {
-    bar.value = withRepeat(withTiming(1, { duration: 900 }), -1, false);
-    const t = setTimeout(() => setMinDone(true), 1200);
+    pulse.value = withRepeat(withTiming(1, { duration: 900 }), -1, true);
+    const t = setTimeout(() => setMinDone(true), 350);
     return () => clearTimeout(t);
-  }, [bar]);
+  }, [pulse]);
 
   useEffect(() => {
     if (!ready || !minDone) return;
@@ -37,7 +37,7 @@ export default function Splash() {
     })();
   }, [ready, minDone, token, router]);
 
-  const barStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -60 + bar.value * 120 }] }));
+  const pulseStyle = useAnimatedStyle(() => ({ opacity: pulse.value }));
   const logoWidth = Math.min(240, Math.max(150, width * 0.58));
   const logoHeight = logoWidth / LOGO_RATIO;
 
@@ -62,9 +62,11 @@ export default function Splash() {
           Social media marketing, simplified
         </Txt>
       </Animated.View>
-      <View style={{ width: 120, height: 3, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.12)", overflow: "hidden" }}>
-        <Animated.View style={[{ width: 60, height: 3, borderRadius: 2, backgroundColor: colors.brand }, barStyle]} />
-      </View>
+      <Animated.View style={pulseStyle}>
+        <Txt variant="title" color={colors.onSurfaceInverse} style={{ letterSpacing: -0.4 }}>
+          TechSMM
+        </Txt>
+      </Animated.View>
     </View>
   );
 }
