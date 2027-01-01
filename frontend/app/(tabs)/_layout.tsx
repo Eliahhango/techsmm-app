@@ -43,7 +43,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: colors.surface },
+        sceneStyle: { backgroundColor: colors.canvas },
         animation: "fade",
         transitionSpec: { animation: "timing", config: { duration: TAB_TRANSITION_MS, useNativeDriver: true } },
         tabBarActiveTintColor: colors.onSurface,
@@ -52,7 +52,7 @@ export default function TabsLayout() {
         tabBarIconStyle: { marginTop: 4 },
         tabBarStyle: {
           backgroundColor: colors.surface,
-          borderTopColor: colors.border,
+          borderTopColor: colors.borderSubtle,
           borderTopWidth: 1,
           height: 62 + bottom,
           paddingTop: 6,
@@ -69,8 +69,9 @@ export default function TabsLayout() {
             title: tr(t.label),
             tabBarButtonTestID: `tab-${t.name === "index" ? "home" : t.name}`,
             tabBarIcon: ({ focused, color }) => (
-              <View style={{ width: 44, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: focused ? colors.brand : "transparent" }}>
-                <Feather name={t.icon as any} size={20} color={focused ? colors.onBrand : color} />
+              <View style={{ alignItems: "center", justifyContent: "center", gap: 4 }}>
+                {focused ? <View style={{ width: 20, height: 2.5, borderRadius: 2, backgroundColor: colors.onSurface }} /> : <View style={{ width: 20, height: 2.5, borderRadius: 2, backgroundColor: "transparent" }} />}
+                <Feather name={t.icon as any} size={20} color={focused ? colors.onSurface : color} />
               </View>
             ),
           }}

@@ -4,7 +4,7 @@ import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { LogBox, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
@@ -17,7 +17,6 @@ import { queryClient } from "@/src/query-client";
 import { ToastProvider } from "@/src/toast";
 import { useTheme } from "@/src/theme";
 
-LogBox.ignoreAllLogs(true);
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function SessionExpiredSheet() {
@@ -79,7 +78,7 @@ export default function RootLayout() {
                   screenOptions={{
                     headerShown: false,
                     contentStyle: { backgroundColor: colors.canvas },
-                    animation: "fade",
+                    animation: "default",
                     animationDuration: PAGE_TRANSITION_MS,
                     gestureEnabled: true,
                     fullScreenGestureEnabled: true,
@@ -87,7 +86,8 @@ export default function RootLayout() {
                 >
                   <Stack.Screen name="index" options={{ animation: "fade", animationDuration: PAGE_TRANSITION_MS }} />
                   <Stack.Screen name="(tabs)" options={{ animation: "fade", animationDuration: PAGE_TRANSITION_MS }} />
-                  <Stack.Screen name="order-success" options={{ gestureEnabled: false, animation: "fade", animationDuration: PAGE_TRANSITION_MS }} />
+                  <Stack.Screen name="order-success" options={{ gestureEnabled: false, animation: "default", animationDuration: PAGE_TRANSITION_MS }} />
+                  <Stack.Screen name="add-funds" options={{ presentation: "modal", animation: "slide_from_bottom", animationDuration: PAGE_TRANSITION_MS }} />
                 </Stack>
                 <SessionExpiredSheet />
               </ToastProvider>
